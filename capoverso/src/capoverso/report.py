@@ -1,12 +1,11 @@
 """I report di Capoverso, calcolati con pandas a partire dal database."""
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 from sqlalchemy import Engine
 
-from capoverso.banco import FILE_DATABASE, euro
-from capoverso.calendario import MESI, data_italiana
-from capoverso.database import crea_motore
+from capoverso.banco import euro
+from capoverso.calendario import data_italiana
 
 # Ogni riga venduta, con la data, il libro, l'editore, il genere e l'incasso in centesimi
 DOMANDA_VENDITE = """
@@ -68,23 +67,29 @@ def tabella(riassunto: pd.DataFrame) -> str:
     return riassunto.to_string(formatters={"incasso": lambda valore: euro(valore)})
 
 
-def main() -> None:
-    """Il report dell'ultimo mese con vendite: per editore, per genere, e i libri fermi."""
-    motore = crea_motore(f"sqlite:///{FILE_DATABASE}")
-    vendite = leggi_vendite(motore)
-    if vendite.empty:
-        print("Nel database non ci sono ancora vendite.")
-        return
-    mese = vendite["data"].max().to_period("M")          # l'ultimo mese con vendite
-    del_periodo = del_mese(vendite, mese)
-    print(f"Report di {MESI[mese.month - 1]} {mese.year}: {len(del_periodo)} righe vendute")
-    print()
-    print("Venduto per editore")
-    print(tabella(venduto_per(del_periodo, "editore")))
-    print()
-    print("Venduto per genere")
-    print(tabella(venduto_per(del_periodo, "genere")))
-    print()
-    dal = (mese - 2).start_time.date()                   # il primo giorno di due mesi prima
-    print(f"Libri fermi dal {data_italiana(dal)}, da rendere all'editore")
-    print(libri_fermi(leggi_libri(motore), vendite, dal).to_string(index=False))
+def settimana_prima(giorno: date) -> tuple[date, date]:
+    """Il lunedì e la domenica della settimana che precede quella del giorno indicato."""
+    lunedi = giorno - timedelta(days=giorno.weekday() + 7)    # weekday(): 0 è lunedì
+    return lunedi, lunedi + timedelta(days=6)
+
+
+def fra(vendite: pd.DataFrame, dal: date, al: date) -> pd.DataFrame:
+    """Le vendite dal primo all'ultimo giorno indicato, tutti e due compresi."""
+    nel_periodo: pd.DataFrame = vendite[vendite["data"].between(pd.Timestamp(dal), pd.Timestamp(al))]
+    return nel_periodo
+
+
+def testo_report(titolo: str, periodo: pd.DataFrame, fermi: pd.DataFrame, dal_fermi: date) -> str:
+    """Il report come testo: il riassunto del periodo, per editore e per genere, e i libri fermi."""
+    righe = [titolo, ""]
+    if periodo.empty:
+        righe.append("Nessuna vendita nel periodo.")
+    else:
+        incasso = euro(periodo["centesimi"].sum() / 100)
+        righe += [f"{len(periodo)} righe vendute, {periodo['copie'].sum()} copie, "
+                  f"incasso {incasso} euro", "",
+                  "Venduto per editore", tabella(venduto_per(periodo, "editore")), "",
+                  "Venduto per genere", tabella(venduto_per(periodo, "genere"))]
+    righe += ["", f"Libri fermi dal {data_italiana(dal_fermi)}, da rendere all'editore"]
+    righe.append(fermi.to_string(index=False) if not fermi.empty else "Nessuno.")
+    return "\n".join(righe)

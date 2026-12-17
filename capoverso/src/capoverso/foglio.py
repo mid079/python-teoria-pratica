@@ -1,4 +1,5 @@
 """Il file Excel per il commercialista: le tabelle del report, una per foglio."""
+from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
@@ -13,7 +14,7 @@ FORMATO_DATA = "DD/MM/YYYY"
 
 def sistema_foglio(foglio: Worksheet, larghezze: list[int]) -> None:
     """Larghezza delle colonne, intestazione bloccata, euro e date nel formato giusto."""
-    for colonna, larghezza in zip("ABCDE", larghezze):
+    for colonna, larghezza in zip("ABCDEF", larghezze):
         foglio.column_dimensions[colonna].width = larghezza
     foglio.freeze_panes = "A2"                             # la prima riga resta ferma scorrendo
     intestazioni = [cella.value for cella in foglio[1]]
@@ -41,3 +42,14 @@ def esporta_excel(vendite: pd.DataFrame, libri: pd.DataFrame, percorso: Path) ->
         sistema_foglio(scrittore.sheets["Editori"], [22, 10, 14])
         sistema_foglio(scrittore.sheets["Generi"], [14, 10, 14])
         sistema_foglio(scrittore.sheets["Libri fermi"], [26, 22, 10, 16])
+
+
+def allegato_excel(vendite: pd.DataFrame) -> bytes:
+    """Le righe vendute in un file Excel tenuto in memoria, pronto da allegare a un messaggio."""
+    righe = vendite[["data", "titolo", "editore", "genere", "copie"]].assign(
+        incasso=vendite["centesimi"] / 100)
+    memoria = BytesIO()                                    # un file che sta in memoria, non sul disco
+    with pd.ExcelWriter(memoria, engine="openpyxl", datetime_format="DD/MM/YYYY") as scrittore:
+        righe.to_excel(scrittore, sheet_name="Vendite", index=False)
+        sistema_foglio(scrittore.sheets["Vendite"], [12, 26, 20, 10, 8, 12])
+    return memoria.getvalue()

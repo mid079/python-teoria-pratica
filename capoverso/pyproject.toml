@@ -22,7 +22,7 @@ capoverso = "capoverso.banco:main"
 simula-vendite = "capoverso.simulazione:main"
 statistiche = "capoverso.statistiche:main"
 importa-dati = "capoverso.importazione:main"
-report = "capoverso.report:main"
+report = "capoverso.comando_report:main"
 esporta = "capoverso.esporta:main"
 
 [build-system]
@@ -31,6 +31,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "aiosmtpd>=1.4.6",
     "mypy>=2.5.0",
     "pandas-stubs>=3.1.2.261202",
     "pytest>=9.2.0",
@@ -40,3 +41,7 @@ dev = [
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+# aiosmtpd usa un tipo che Python 3.15 segnala come superato: è un problema suo, non nostro
+filterwarnings = ["ignore::DeprecationWarning:aiosmtpd.*"]
