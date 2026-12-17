@@ -1,0 +1,26 @@
+[
+  {
+    "righe": [
+      {
+        "titolo": "La coscienza di Zeno",
+        "prezzo": "13.00"
+      },
+      {
+        "titolo": "Cuore",
+        "prezzo": "9.50"
+      }
+    ],
+    "sconto": "1.13",
+    "pagato": "21.37"
+  },
+  {
+    "righe": [
+      {
+        "titolo": "I promessi sposi",
+        "prezzo": "12.50"
+      }
+    ],
+    "sconto": "0.00",
+    "pagato": "12.50"
+  }
+]
