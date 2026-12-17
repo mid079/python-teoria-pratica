@@ -11,6 +11,8 @@ dependencies = []
 
 [project.scripts]
 capoverso = "capoverso.banco:main"
+simula-vendite = "capoverso.simulazione:main"
+statistiche = "capoverso.statistiche:main"
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
