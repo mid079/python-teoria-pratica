@@ -1,15 +1,16 @@
-# Soluzione 4.3: calcolare la cifra di controllo di un ISBN
-def cifra_controllo(dodici):
-    """Dalle prime 12 cifre di un ISBN-13 calcola la tredicesima."""
-    somma = 0
-    for i in range(12):
-        cifra = int(dodici[i])
-        if i % 2 == 0:
-            somma += cifra
-        else:
-            somma += cifra * 3
-    return (10 - somma % 10) % 10
+# Soluzione 4.3: quanti titoli sono disponibili in negozio
+def titoli_disponibili(catalogo):
+    """Conta i libri del catalogo che hanno almeno una copia."""
+    conteggio = 0
+    for scheda in catalogo.values():
+        if scheda["copie"] > 0:
+            conteggio += 1
+    return conteggio
 
 
-for dodici in ["978880000001", "978880000006", "978880000007"]:
-    print(f"{dodici} + {cifra_controllo(dodici)} = {dodici}{cifra_controllo(dodici)}")
+catalogo = {
+    "9788800000017": {"titolo": "I promessi sposi", "copie": 3},
+    "9788800000024": {"titolo": "Il fu Mattia Pascal", "copie": 2},
+    "9788800000031": {"titolo": "I Malavoglia", "copie": 0},
+}
+print("Titoli disponibili:", titoli_disponibili(catalogo))

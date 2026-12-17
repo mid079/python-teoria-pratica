@@ -1,15 +1,17 @@
-# Soluzione 4.4: il listino dei prezzi, in colonne
+# Soluzione 4.4: il listino dei prezzi, stampato da una funzione
 from decimal import Decimal
 
 
-def euro(importo):
-    """Scrive un importo all'italiana, con due decimali e la virgola."""
-    return f"{importo:.2f}".replace(".", ",")
+def separatore(lunghezza):
+    print("-" * lunghezza)
 
 
-def riga(voce, importo):
-    """Una riga di scontrino: la voce a sinistra, l'importo a destra."""
-    return f"{voce:<26}{euro(importo):>8}"
+def stampa_listino(catalogo):
+    """Stampa titolo e prezzo di ogni libro del catalogo, tra due separatori."""
+    separatore(32)
+    for scheda in catalogo.values():
+        print(f"{scheda['titolo']}: {scheda['prezzo']} euro")
+    separatore(32)
 
 
 catalogo = {
@@ -19,6 +21,4 @@ catalogo = {
 }
 
 print("Listino Capoverso")
-print("-" * 34)
-for scheda in catalogo.values():
-    print(riga(scheda["titolo"], scheda["prezzo"]))
+stampa_listino(catalogo)
