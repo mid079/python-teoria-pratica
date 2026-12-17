@@ -36,13 +36,13 @@ def motore() -> Engine:
     return crea_motore(f"sqlite:///{FILE_DATABASE}")
 
 
-def sessione() -> Iterator[Session]:
+def apri_sessione() -> Iterator[Session]:
     """Una sessione nuova per ogni richiesta, chiusa quando la risposta è partita."""
     with Session(motore()) as nuova:
         yield nuova
 
 
-SessioneDb = Annotated[Session, Depends(sessione)]
+SessioneDb = Annotated[Session, Depends(apri_sessione)]
 
 
 # --- I modelli dell'API: quello che i clienti vedono di un libro ---

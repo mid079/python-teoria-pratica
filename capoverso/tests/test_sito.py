@@ -8,7 +8,7 @@ from sqlmodel import Session, select
 
 from capoverso.database import crea_motore
 from capoverso.modelli import Autore, Editore, Genere, Libro, Prenotazione
-from capoverso.sito import app, sessione
+from capoverso.sito import app, apri_sessione
 
 
 @pytest.fixture
@@ -34,7 +34,7 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
         with Session(motore) as nuova:
             yield nuova
 
-    app.dependency_overrides[sessione] = sessione_di_prova    # il sito usa il database di prova
+    app.dependency_overrides[apri_sessione] = sessione_di_prova    # il sito usa il database di prova
     yield TestClient(app)
     app.dependency_overrides.clear()
 
