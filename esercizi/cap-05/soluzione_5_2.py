@@ -1,10 +1,15 @@
-# Soluzione 5.2: il valore del magazzino, letto dal file CSV
-import csv
-from decimal import Decimal
+# Soluzione 5.2: calcolare la cifra di controllo di un ISBN
+def cifra_controllo(dodici):
+    """Dalle prime 12 cifre di un ISBN-13 calcola la tredicesima."""
+    somma = 0
+    for i in range(12):
+        cifra = int(dodici[i])
+        if i % 2 == 0:
+            somma += cifra
+        else:
+            somma += cifra * 3
+    return (10 - somma % 10) % 10
 
-valore = Decimal("0.00")
-with open("catalogo.csv", encoding="utf-8", newline="") as file:
-    for dati in csv.DictReader(file):
-        valore += Decimal(dati["prezzo"]) * int(dati["copie"])
 
-print(f"Valore del magazzino: {valore} euro")
+for dodici in ["978880000001", "978880000006", "978880000007"]:
+    print(f"{dodici} + {cifra_controllo(dodici)} = {dodici}{cifra_controllo(dodici)}")

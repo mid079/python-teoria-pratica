@@ -1,14 +1,11 @@
-# Soluzione 5.4: la lista dei libri da riordinare, salvata in un file
-import csv
+# Soluzione 5.4: un titolo accorciato per le etichette degli scaffali
+def titolo_breve(titolo, lunghezza=15):
+    """Restituisce il titolo intero se ci sta, altrimenti l'inizio seguito da tre puntini."""
+    if len(titolo) <= lunghezza:
+        return titolo
+    return titolo[:lunghezza - 3] + "..."    # tre caratteri lasciati ai puntini
 
-da_riordinare = []
-with open("catalogo.csv", encoding="utf-8", newline="") as file:
-    for dati in csv.DictReader(file):
-        if int(dati["copie"]) == 0:
-            da_riordinare.append(f"{dati['isbn']}  {dati['titolo']}")
 
-with open("riordino.txt", "w", encoding="utf-8") as file:
-    for riga in da_riordinare:
-        file.write(riga + "\n")
-
-print(f"Libri da riordinare: {len(da_riordinare)}, salvati in riordino.txt")
+print(titolo_breve("Cuore"))
+print(titolo_breve("Le avventure di Pinocchio"))
+print(titolo_breve("Le avventure di Pinocchio", 20))
