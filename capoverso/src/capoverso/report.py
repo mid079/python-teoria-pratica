@@ -72,6 +72,9 @@ def main() -> None:
     """Il report dell'ultimo mese con vendite: per editore, per genere, e i libri fermi."""
     motore = crea_motore(f"sqlite:///{FILE_DATABASE}")
     vendite = leggi_vendite(motore)
+    if vendite.empty:
+        print("Nel database non ci sono ancora vendite.")
+        return
     mese = vendite["data"].max().to_period("M")          # l'ultimo mese con vendite
     del_periodo = del_mese(vendite, mese)
     print(f"Report di {MESI[mese.month - 1]} {mese.year}: {len(del_periodo)} righe vendute")
