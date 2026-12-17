@@ -3,9 +3,11 @@ name = "capoverso"
 version = "0.1.0"
 description = "Il programma della libreria Capoverso"
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "Michele di Nuzzo" }
 ]
+keywords = ["libreria", "gestionale", "esempio"]
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.168.2",
@@ -16,6 +18,9 @@ dependencies = [
     "sqlmodel>=0.0.51",
     "tzdata>=2026.6",
 ]
+
+[project.urls]
+Repository = "https://github.com/mid079/python-teoria-pratica"
 
 [project.scripts]
 capoverso = "capoverso.banco:main"
