@@ -1,14 +1,13 @@
-"""Il catalogo di Capoverso: gli ISBN, la ricerca e il file CSV dei libri."""
+"""Il catalogo di Capoverso: gli ISBN, la ricerca dei libri e il file CSV di partenza."""
 import csv
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from capoverso.errori import IsbnNonValido, LibroNonTrovato
-from capoverso.modelli import Libro
+from sqlmodel import Session, col, select
 
-# Le colonne del file CSV del catalogo, nell'ordine in cui sono scritte
-CAMPI = ["isbn", "titolo", "autore", "editore", "anno", "genere", "prezzo", "copie"]
+from capoverso.errori import IsbnNonValido, LibroNonTrovato
+from capoverso.modelli import Autore, Editore, Genere, Libro, in_centesimi
 
 
 def pulisci_isbn(testo: str) -> str:
@@ -32,50 +31,46 @@ def valida_isbn(isbn: str) -> bool:
 
 
 class Catalogo:
-    """L'insieme dei libri di Capoverso, cercati per ISBN o per titolo."""
+    """I libri di Capoverso, cercati nel database per ISBN o per titolo."""
 
-    def __init__(self, libri: Iterable[Libro]) -> None:
-        self.libri: dict[str, Libro] = {}    # il catalogo è fatto di libri: ISBN -> Libro
-        for libro in libri:
-            self.libri[libro.isbn] = libro
+    def __init__(self, sessione: Session) -> None:
+        self.sessione = sessione
 
     def __len__(self) -> int:
-        return len(self.libri)
+        return len(self.sessione.exec(select(Libro)).all())
 
     def __contains__(self, isbn: object) -> bool:
-        return isbn in self.libri
+        return isinstance(isbn, str) and self.sessione.get(Libro, isbn) is not None
 
     def __iter__(self) -> Iterator[Libro]:
-        return iter(self.libri.values())
+        return iter(self.sessione.exec(select(Libro).order_by(Libro.titolo)).all())
 
     def libro(self, testo: str) -> Libro:
         """Il libro con l'ISBN scritto in testo; solleva un'eccezione se non va."""
         isbn = pulisci_isbn(testo)
         if not valida_isbn(isbn):
             raise IsbnNonValido(f"ISBN non valido: {testo}")
-        if isbn not in self.libri:
+        libro = self.sessione.get(Libro, isbn)
+        if libro is None:
             raise LibroNonTrovato(f"l'ISBN {isbn} non è nel catalogo")
-        return self.libri[isbn]
+        return libro
 
     def cerca(self, parola: str) -> list[Libro]:
         """I libri il cui titolo contiene la parola cercata, senza badare alle maiuscole."""
-        trovati: list[Libro] = []
-        for libro in self.libri.values():
-            if parola.lower() in libro.titolo.lower():
-                trovati.append(libro)
-        return trovati
+        domanda = select(Libro).where(col(Libro.titolo).icontains(parola)).order_by(Libro.titolo)
+        return list(self.sessione.exec(domanda).all())
 
     def esauriti(self) -> list[Libro]:
         """I libri senza copie in negozio."""
-        esauriti: list[Libro] = []
-        for libro in self.libri.values():
-            if not libro.disponibile:
-                esauriti.append(libro)
-        return esauriti
+        domanda = select(Libro).where(Libro.copie == 0).order_by(Libro.titolo)
+        return list(self.sessione.exec(domanda).all())
 
 
-def carica_catalogo(percorso: Path) -> Catalogo:
-    """Legge il catalogo da un file CSV e restituisce un oggetto Catalogo."""
+def carica_catalogo(percorso: Path) -> list[Libro]:
+    """Legge il catalogo dal file CSV; editori, generi e autori con lo stesso nome sono condivisi."""
+    editori: dict[str, Editore] = {}
+    generi: dict[str, Genere] = {}
+    autori: dict[str, Autore] = {}
     libri: list[Libro] = []
     numero_riga = 1                          # la riga 1 è l'intestazione
     with open(percorso, encoding="utf-8", newline="") as file:
@@ -90,32 +85,25 @@ def carica_catalogo(percorso: Path) -> Catalogo:
                 anno = int(dati["anno"])
             except (InvalidOperation, ValueError):
                 raise ValueError(f"riga {numero_riga}: prezzo, copie o anno non validi")
+            # Un oggetto per ogni nome: la seconda volta si riusa quello già creato
+            if dati["editore"] not in editori:
+                editori[dati["editore"]] = Editore(nome=dati["editore"])
+            if dati["genere"] not in generi:
+                generi[dati["genere"]] = Genere(nome=dati["genere"])
+            autori_del_libro: list[Autore] = []
+            for nome in dati["autore"].split(";"):      # più autori, separati da ;
+                nome = nome.strip()
+                if nome not in autori:
+                    autori[nome] = Autore(nome=nome)
+                autori_del_libro.append(autori[nome])
             libri.append(Libro(
                 isbn=isbn,
                 titolo=dati["titolo"],
-                autore=dati["autore"],
-                editore=dati["editore"],
                 anno=anno,
-                genere=dati["genere"],
-                prezzo=prezzo,
+                prezzo_centesimi=in_centesimi(prezzo),
                 copie=copie,
+                editore=editori[dati["editore"]],
+                genere=generi[dati["genere"]],
+                autori=autori_del_libro,
             ))
-    return Catalogo(libri)
-
-
-def salva_catalogo(catalogo: Catalogo, percorso: Path) -> None:
-    """Riscrive il file CSV del catalogo, con le copie aggiornate."""
-    with open(percorso, "w", encoding="utf-8", newline="") as file:
-        scrittore = csv.DictWriter(file, fieldnames=CAMPI)
-        scrittore.writeheader()
-        for libro in catalogo:
-            scrittore.writerow({
-                "isbn": libro.isbn,
-                "titolo": libro.titolo,
-                "autore": libro.autore,
-                "editore": libro.editore,
-                "anno": libro.anno,
-                "genere": libro.genere,
-                "prezzo": libro.prezzo,
-                "copie": libro.copie,
-            })
+    return libri

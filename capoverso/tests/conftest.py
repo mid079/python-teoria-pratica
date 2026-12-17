@@ -1,32 +1,37 @@
 """Le fixture condivise dai test di Capoverso."""
-import sqlite3
 from collections.abc import Iterator
-from decimal import Decimal
 
 import pytest
+from sqlmodel import Session
 
 from capoverso.catalogo import Catalogo
-from capoverso.database import connetti, importa_catalogo
-from capoverso.modelli import Libro
+from capoverso.database import crea_motore
+from capoverso.modelli import Autore, Editore, Genere, Libro
 
 
 @pytest.fixture
-def catalogo() -> Catalogo:
-    """Un piccolo catalogo di prova, nuovo per ogni test."""
-    return Catalogo([
-        Libro("9788800000017", "I promessi sposi", "Alessandro Manzoni",
-              "Edizioni Lanterna", 2019, "romanzo", Decimal("12.50"), 3),
-        Libro("9788800000031", "I Malavoglia", "Giovanni Verga",
-              "Il Ponte", 2018, "romanzo", Decimal("10.50"), 0),
-        Libro("9788800000062", "Cuore", "Edmondo De Amicis",
-              "Il Ponte", 2022, "ragazzi", Decimal("9.50"), 4),
-    ])
+def sessione() -> Iterator[Session]:
+    """Un database nuovo in memoria, con tre libri, per ogni test."""
+    motore = crea_motore("sqlite://")              # sqlite:// senza file: in memoria
+    ponte = Editore(nome="Il Ponte")
+    romanzo = Genere(nome="romanzo")
+    with Session(motore) as sessione:
+        sessione.add_all([
+            Libro(isbn="9788800000017", titolo="I promessi sposi", anno=2019,
+                  prezzo_centesimi=1250, copie=3, editore=Editore(nome="Edizioni Lanterna"),
+                  genere=romanzo, autori=[Autore(nome="Alessandro Manzoni")]),
+            Libro(isbn="9788800000031", titolo="I Malavoglia", anno=2018,
+                  prezzo_centesimi=1050, copie=0, editore=ponte,
+                  genere=romanzo, autori=[Autore(nome="Giovanni Verga")]),
+            Libro(isbn="9788800000062", titolo="Cuore", anno=2022,
+                  prezzo_centesimi=950, copie=4, editore=ponte,
+                  genere=Genere(nome="ragazzi"), autori=[Autore(nome="Edmondo De Amicis")]),
+        ])
+        sessione.commit()
+        yield sessione
 
 
 @pytest.fixture
-def database(catalogo: Catalogo) -> Iterator[sqlite3.Connection]:
-    """Un database in memoria con i libri del catalogo di prova."""
-    connessione = connetti(":memory:")
-    importa_catalogo(connessione, catalogo)
-    yield connessione                        # il test usa il database...
-    connessione.close()                      # ...poi la fixture lo chiude
+def catalogo(sessione: Session) -> Catalogo:
+    """Il catalogo dei tre libri di prova."""
+    return Catalogo(sessione)

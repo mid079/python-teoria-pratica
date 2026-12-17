@@ -7,7 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from capoverso.banco import euro
-from capoverso.catalogo import Catalogo, carica_catalogo
+from capoverso.catalogo import carica_catalogo
 from capoverso.modelli import Libro
 
 CARTELLA_DATI = Path(__file__).parent / "dati"
@@ -64,7 +64,7 @@ def incasso_per_mese(vendite: Iterable[VenditaStorica]) -> dict[str, Decimal]:
     return dict(sorted(incassi.items()))
 
 
-def libri_fermi(catalogo: Catalogo, vendite: Iterable[VenditaStorica], dal_mese: str) -> list[Libro]:
+def libri_fermi(catalogo: Iterable[Libro], vendite: Iterable[VenditaStorica], dal_mese: str) -> list[Libro]:
     """I libri del catalogo che non hanno venduto niente da dal_mese in poi."""
     venduti = {vendita.isbn for vendita in vendite if vendita.mese >= dal_mese}
     fermi = [libro for libro in catalogo if libro.isbn not in venduti]

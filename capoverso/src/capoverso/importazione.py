@@ -1,7 +1,9 @@
-"""L'importazione: porta il catalogo e lo storico dai file al database, una volta sola."""
-from capoverso.banco import FILE_CATALOGO, FILE_DATABASE
+"""L'importazione: porta catalogo, storico e prenotazioni dai file al database, una volta sola."""
+from sqlmodel import Session
+
+from capoverso.banco import FILE_CATALOGO, FILE_DATABASE, FILE_PRENOTAZIONI
 from capoverso.catalogo import carica_catalogo
-from capoverso.database import connetti, importa_catalogo, importa_storico
+from capoverso.database import crea_motore, importa_catalogo, importa_prenotazioni, importa_storico
 from capoverso.statistiche import FILE_STORICO
 
 
@@ -9,14 +11,16 @@ def main() -> None:
     """Crea il database e lo riempie; se il database c'è già, non tocca niente."""
     if FILE_DATABASE.exists():
         print(f"Il database esiste già: {FILE_DATABASE}")
+        print("Per crearlo di nuovo, cancella il file e ripeti il comando.")
         return
-    connessione = connetti(FILE_DATABASE)
-    catalogo = carica_catalogo(FILE_CATALOGO)
-    importa_catalogo(connessione, catalogo)
-    vendite = importa_storico(connessione, FILE_STORICO)
-    connessione.close()
+    motore = crea_motore(f"sqlite:///{FILE_DATABASE}")
+    with Session(motore) as sessione:
+        libri = carica_catalogo(FILE_CATALOGO)
+        importa_catalogo(sessione, libri)
+        vendite = importa_storico(sessione, FILE_STORICO)
+        prenotazioni = importa_prenotazioni(sessione, FILE_PRENOTAZIONI)
     print(f"Database creato: {FILE_DATABASE}")
-    print(f"Libri importati: {len(catalogo)}, vendite dello storico: {vendite}")
+    print(f"Libri: {len(libri)}, vendite dello storico: {vendite}, prenotazioni: {prenotazioni}")
 
 
 if __name__ == "__main__":

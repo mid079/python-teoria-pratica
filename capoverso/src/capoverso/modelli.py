@@ -1,8 +1,9 @@
-"""I modelli di Capoverso: i libri, le vendite e i clienti."""
-from dataclasses import dataclass, field
+"""I modelli di Capoverso: le tabelle del database, come classi Python."""
+from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from enum import Enum
-from typing import Any
+
+from sqlmodel import Field, Relationship, SQLModel
 
 from capoverso.errori import GiacenzaInsufficiente, TransizioneNonAmmessa
 
@@ -15,32 +16,81 @@ def calcola_sconto(totale: Decimal, percentuale: Decimal = SCONTO_TESSERA) -> De
     return sconto.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-@dataclass
-class Libro:
+def in_centesimi(importo: Decimal) -> int:
+    """Un importo in euro, come numero intero di centesimi: 12.50 diventa 1250."""
+    return int(importo * 100)
+
+
+def da_centesimi(centesimi: int) -> Decimal:
+    """Un numero di centesimi, di nuovo in euro: 1250 diventa Decimal('12.50')."""
+    return (Decimal(centesimi) / 100).quantize(Decimal("0.01"))
+
+
+def oggi() -> str:
+    """La data di oggi, nella forma 2026-12-17; le date vere arrivano nel capitolo 15."""
+    return date.today().isoformat()
+
+
+class Editore(SQLModel, table=True):
+    """Una casa editrice, con i suoi libri."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    nome: str = Field(unique=True)
+    libri: list["Libro"] = Relationship(back_populates="editore")
+
+
+class Genere(SQLModel, table=True):
+    """Un genere del catalogo: romanzo, ragazzi, poesia."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    nome: str = Field(unique=True)
+    libri: list["Libro"] = Relationship(back_populates="genere")
+
+
+class LibroAutore(SQLModel, table=True):
+    """Il collegamento fra un libro e uno dei suoi autori."""
+
+    libro_isbn: str = Field(foreign_key="libro.isbn", primary_key=True)
+    autore_id: int = Field(foreign_key="autore.id", primary_key=True)
+
+
+class Autore(SQLModel, table=True):
+    """Un autore, con i libri che ha scritto."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    nome: str = Field(unique=True)
+    libri: list["Libro"] = Relationship(back_populates="autori", link_model=LibroAutore)
+
+
+class Libro(SQLModel, table=True):
     """Un libro del catalogo, con le copie presenti in negozio."""
 
-    isbn: str
+    isbn: str = Field(primary_key=True)
     titolo: str
-    autore: str
-    editore: str
     anno: int
-    genere: str
-    prezzo: Decimal
+    prezzo_centesimi: int
     copie: int = 0
+    editore_id: int | None = Field(default=None, foreign_key="editore.id")
+    genere_id: int | None = Field(default=None, foreign_key="genere.id")
+
+    editore: Editore | None = Relationship(back_populates="libri")
+    genere: Genere | None = Relationship(back_populates="libri")
+    autori: list[Autore] = Relationship(back_populates="libri", link_model=LibroAutore)
 
     def __str__(self) -> str:
-        return f"{self.titolo}, {self.autore} ({self.editore}, {self.anno})"
+        nomi = ", ".join(autore.nome for autore in self.autori)
+        editore = self.editore.nome if self.editore else "editore sconosciuto"
+        return f"{self.titolo}, {nomi} ({editore}, {self.anno})"
+
+    @property
+    def prezzo(self) -> Decimal:
+        """Il prezzo in euro."""
+        return da_centesimi(self.prezzo_centesimi)
 
     @property
     def disponibile(self) -> bool:
         """True se in negozio c'è almeno una copia."""
         return self.copie > 0
-
-    def vendi(self) -> None:
-        """Toglie una copia; se il libro è esaurito solleva GiacenzaInsufficiente."""
-        if not self.disponibile:
-            raise GiacenzaInsufficiente(f"{self.titolo}: esaurito")
-        self.copie -= 1
 
     @property
     def prezzo_tessera(self) -> Decimal:
@@ -48,25 +98,41 @@ class Libro:
         return self.prezzo - calcola_sconto(self.prezzo)
 
 
-@dataclass(frozen=True)
-class RigaVendita:
-    """Una riga dello scontrino: non cambia più, una volta scritta."""
+class RigaVendita(SQLModel, table=True):
+    """Una riga dello scontrino: un libro, le copie e il prezzo pagato."""
 
-    isbn: str
-    titolo: str
-    prezzo: Decimal
+    id: int | None = Field(default=None, primary_key=True)
+    vendita_id: int | None = Field(default=None, foreign_key="vendita.id")
+    libro_isbn: str | None = Field(default=None, foreign_key="libro.isbn")
+    copie: int = 1
+    prezzo_centesimi: int
+
+    vendita: "Vendita" = Relationship(back_populates="righe")
+    libro: Libro = Relationship()
+
+    @property
+    def prezzo(self) -> Decimal:
+        """Il prezzo della riga in euro: il prezzo di una copia per le copie."""
+        return da_centesimi(self.prezzo_centesimi * self.copie)
 
 
-@dataclass
-class Vendita:
+class Vendita(SQLModel, table=True):
     """Una vendita alla cassa: le righe dello scontrino e lo sconto."""
 
-    righe: list[RigaVendita] = field(default_factory=list)
-    sconto: Decimal = Decimal("0.00")
+    id: int | None = Field(default=None, primary_key=True)
+    data: str = Field(default_factory=oggi)
+    sconto_centesimi: int = 0
+    righe: list[RigaVendita] = Relationship(back_populates="vendita")
 
     def aggiungi(self, libro: Libro) -> None:
-        """Aggiunge una riga con l'ISBN, il titolo e il prezzo del libro."""
-        self.righe.append(RigaVendita(libro.isbn, libro.titolo, libro.prezzo))
+        """Aggiunge una copia del libro, se in negozio ce n'è ancora una per questo scontrino."""
+        nel_carrello = 0
+        for riga in self.righe:
+            if riga.libro.isbn == libro.isbn:
+                nel_carrello += riga.copie
+        if nel_carrello >= libro.copie:
+            raise GiacenzaInsufficiente(f"{libro.titolo}: esaurito")
+        self.righe.append(RigaVendita(libro=libro, prezzo_centesimi=libro.prezzo_centesimi))
 
     @property
     def totale(self) -> Decimal:
@@ -77,22 +143,20 @@ class Vendita:
         return totale
 
     @property
+    def sconto(self) -> Decimal:
+        """Lo sconto in euro."""
+        return da_centesimi(self.sconto_centesimi)
+
+    @property
     def pagato(self) -> Decimal:
         """Quanto paga il cliente: il totale meno lo sconto."""
         return self.totale - self.sconto
 
-    def come_dizionario(self) -> dict[str, Any]:
-        """La vendita come dizionario di testi, pronta per il file JSON."""
-        righe: list[dict[str, str]] = []
-        for riga in self.righe:
-            righe.append({"titolo": riga.titolo, "prezzo": str(riga.prezzo)})
-        return {"righe": righe, "sconto": str(self.sconto), "pagato": str(self.pagato)}
 
-
-@dataclass
-class Cliente:
+class Cliente(SQLModel, table=True):
     """Un cliente della libreria; chi ha la tessera ha diritto allo sconto."""
 
+    id: int | None = Field(default=None, primary_key=True)
     nome: str
     telefono: str = ""
     tessera: bool = False
@@ -118,18 +182,19 @@ TRANSIZIONI: dict[StatoPrenotazione, set[StatoPrenotazione]] = {
 }
 
 
-@dataclass
-class Prenotazione:
+class Prenotazione(SQLModel, table=True):
     """Un libro messo da parte, o da ordinare, per un cliente."""
 
-    numero: int
-    isbn: str
-    titolo: str
-    cliente: Cliente
+    numero: int | None = Field(default=None, primary_key=True)
+    libro_isbn: str | None = Field(default=None, foreign_key="libro.isbn")
+    cliente_id: int | None = Field(default=None, foreign_key="cliente.id")
     stato: StatoPrenotazione = StatoPrenotazione.RICHIESTA
 
+    libro: Libro = Relationship()
+    cliente: Cliente = Relationship()
+
     def __str__(self) -> str:
-        return f"n. {self.numero}  {self.titolo} per {self.cliente.nome} ({self.stato.value})"
+        return f"n. {self.numero}  {self.libro.titolo} per {self.cliente.nome} ({self.stato.value})"
 
     @property
     def aperta(self) -> bool:

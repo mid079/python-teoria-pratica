@@ -5,7 +5,15 @@ import pytest
 
 from capoverso.catalogo import Catalogo
 from capoverso.errori import GiacenzaInsufficiente, TransizioneNonAmmessa
-from capoverso.modelli import Cliente, Prenotazione, StatoPrenotazione, Vendita, calcola_sconto
+from capoverso.modelli import (
+    Cliente,
+    Prenotazione,
+    StatoPrenotazione,
+    Vendita,
+    calcola_sconto,
+    da_centesimi,
+    in_centesimi,
+)
 
 
 @pytest.mark.parametrize(("totale", "atteso"), [
@@ -22,39 +30,53 @@ def test_sconto_con_altra_percentuale() -> None:
     assert calcola_sconto(Decimal("39.70"), Decimal("10")) == Decimal("3.97")
 
 
+@pytest.mark.parametrize(("euro", "centesimi"), [
+    (Decimal("12.50"), 1250),
+    (Decimal("0.99"), 99),
+    (Decimal("7"), 700),
+])
+def test_centesimi_andata_e_ritorno(euro: Decimal, centesimi: int) -> None:
+    assert in_centesimi(euro) == centesimi
+    assert da_centesimi(centesimi) == euro
+
+
 def test_totale_e_pagato_di_una_vendita(catalogo: Catalogo) -> None:
     vendita = Vendita()
     vendita.aggiungi(catalogo.libro("9788800000017"))
     vendita.aggiungi(catalogo.libro("9788800000062"))
-    vendita.sconto = calcola_sconto(vendita.totale)
+    vendita.sconto_centesimi = in_centesimi(calcola_sconto(vendita.totale))
     assert vendita.totale == Decimal("22.00")
     assert vendita.sconto == Decimal("1.10")
     assert vendita.pagato == Decimal("20.90")
 
 
-def test_vendere_toglie_una_copia(catalogo: Catalogo) -> None:
-    libro = catalogo.libro("9788800000062")
-    libro.vendi()
-    assert libro.copie == 3
+def test_non_piu_copie_di_quelle_in_negozio(catalogo: Catalogo) -> None:
+    vendita = Vendita()
+    libro = catalogo.libro("9788800000017")              # tre copie
+    for _ in range(3):
+        vendita.aggiungi(libro)
+    with pytest.raises(GiacenzaInsufficiente, match="I promessi sposi: esaurito"):
+        vendita.aggiungi(libro)
+    assert len(vendita.righe) == 3
 
 
 def test_non_si_vende_un_libro_esaurito(catalogo: Catalogo) -> None:
-    libro = catalogo.libro("9788800000031")
     with pytest.raises(GiacenzaInsufficiente):
-        libro.vendi()
-    assert libro.copie == 0
+        Vendita().aggiungi(catalogo.libro("9788800000031"))
 
 
-def test_percorso_completo_di_una_prenotazione() -> None:
-    prenotazione = Prenotazione(1, "9788800000055", "La coscienza di Zeno", Cliente("Anna Rossi"))
+def test_percorso_completo_di_una_prenotazione(catalogo: Catalogo) -> None:
+    prenotazione = Prenotazione(libro=catalogo.libro("9788800000062"),
+                                cliente=Cliente(nome="Anna Rossi"))
     for stato in [StatoPrenotazione.ORDINATA, StatoPrenotazione.ARRIVATA, StatoPrenotazione.RITIRATA]:
         prenotazione.passa_a(stato)
     assert prenotazione.stato == StatoPrenotazione.RITIRATA
     assert not prenotazione.aperta
 
 
-def test_non_si_ritira_un_libro_non_arrivato() -> None:
-    prenotazione = Prenotazione(1, "9788800000055", "La coscienza di Zeno", Cliente("Anna Rossi"))
+def test_non_si_ritira_un_libro_non_arrivato(catalogo: Catalogo) -> None:
+    prenotazione = Prenotazione(libro=catalogo.libro("9788800000062"),
+                                cliente=Cliente(nome="Anna Rossi"))
     with pytest.raises(TransizioneNonAmmessa, match="richiesta non può diventare ritirata"):
         prenotazione.passa_a(StatoPrenotazione.RITIRATA)
     assert prenotazione.stato == StatoPrenotazione.RICHIESTA

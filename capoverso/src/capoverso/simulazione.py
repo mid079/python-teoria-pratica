@@ -50,13 +50,13 @@ def genera_vendite(seme: int = 2025) -> list[tuple[str, str, int]]:
 
 def main() -> None:
     """Scrive il file dello storico, con titolo e prezzo presi dal catalogo."""
-    catalogo = carica_catalogo(FILE_CATALOGO)
+    catalogo = {libro.isbn: libro for libro in carica_catalogo(FILE_CATALOGO)}
     righe = genera_vendite()
     with open(FILE_STORICO, "w", encoding="utf-8", newline="") as file:
         scrittore = csv.writer(file)
         scrittore.writerow(["data", "isbn", "titolo", "copie", "prezzo"])
         for data, isbn, copie in righe:
-            libro = catalogo.libro(isbn)
+            libro = catalogo[isbn]
             scrittore.writerow([data, isbn, libro.titolo, copie, libro.prezzo])
     print(f"Storico scritto: {len(righe)} vendite in {FILE_STORICO.name}")
 

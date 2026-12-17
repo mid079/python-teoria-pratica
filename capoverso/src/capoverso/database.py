@@ -1,141 +1,126 @@
-"""Il database di Capoverso: i libri e le vendite in un file SQLite."""
+"""Il database di Capoverso: il motore, l'importazione dei dati, le vendite e i riepiloghi."""
 import csv
-import sqlite3
+import json
+from collections.abc import Sequence
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
-from capoverso.catalogo import Catalogo
+from sqlalchemy import Engine, event, func, update
+from sqlmodel import Session, SQLModel, col, create_engine, select
+
 from capoverso.errori import GiacenzaInsufficiente
-from capoverso.modelli import Libro, Vendita
-
-# Le tabelle del database; IF NOT EXISTS le crea solo la prima volta
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS libri (
-    isbn    TEXT PRIMARY KEY,
-    titolo  TEXT NOT NULL,
-    autore  TEXT NOT NULL,
-    editore TEXT NOT NULL,
-    anno    INTEGER NOT NULL,
-    genere  TEXT NOT NULL,
-    prezzo  INTEGER NOT NULL,
-    copie   INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS vendite (
-    id      INTEGER PRIMARY KEY,
-    data    TEXT NOT NULL DEFAULT (date('now', 'localtime')),
-    sconto  INTEGER NOT NULL DEFAULT 0
-);
-CREATE TABLE IF NOT EXISTS righe (
-    id         INTEGER PRIMARY KEY,
-    vendita_id INTEGER NOT NULL REFERENCES vendite (id),
-    isbn       TEXT NOT NULL REFERENCES libri (isbn),
-    copie      INTEGER NOT NULL,
-    prezzo     INTEGER NOT NULL
-);
-"""
+from capoverso.modelli import (
+    Cliente,
+    Libro,
+    Prenotazione,
+    RigaVendita,
+    StatoPrenotazione,
+    Vendita,
+    da_centesimi,
+    in_centesimi,
+)
 
 
-def in_centesimi(importo: Decimal) -> int:
-    """Un importo in euro, come numero intero di centesimi: 12.50 diventa 1250."""
-    return int(importo * 100)
+@event.listens_for(Engine, "connect")
+def attiva_chiavi_esterne(connessione: Any, _: Any) -> None:
+    """A ogni nuova connessione, chiede a SQLite di far rispettare le chiavi esterne."""
+    connessione.execute("PRAGMA foreign_keys = ON")
 
 
-def da_centesimi(centesimi: int) -> Decimal:
-    """Un numero di centesimi, di nuovo in euro: 1250 diventa Decimal('12.50')."""
-    return (Decimal(centesimi) / 100).quantize(Decimal("0.01"))
+def crea_motore(indirizzo: str) -> Engine:
+    """Il motore del database all'indirizzo dato, con le tabelle già create."""
+    motore = create_engine(indirizzo)
+    SQLModel.metadata.create_all(motore)      # crea le tabelle che mancano
+    return motore
 
 
-def connetti(percorso: Path | str) -> sqlite3.Connection:
-    """Apre il database e crea le tabelle che mancano."""
-    connessione = sqlite3.connect(percorso)
-    connessione.execute("PRAGMA foreign_keys = ON")    # fa rispettare i REFERENCES
-    connessione.executescript(SCHEMA)
-    return connessione
+def importa_catalogo(sessione: Session, libri: Sequence[Libro]) -> None:
+    """Aggiunge al database i libri, con i loro editori, generi e autori."""
+    sessione.add_all(libri)
+    sessione.commit()
 
 
-def importa_catalogo(connessione: sqlite3.Connection, catalogo: Catalogo) -> None:
-    """Scrive nella tabella libri tutti i libri del catalogo."""
-    with connessione:
-        for libro in catalogo:
-            connessione.execute(
-                "INSERT INTO libri VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (libro.isbn, libro.titolo, libro.autore, libro.editore,
-                 libro.anno, libro.genere, in_centesimi(libro.prezzo), libro.copie),
-            )
-
-
-def importa_storico(connessione: sqlite3.Connection, percorso: Path) -> int:
+def importa_storico(sessione: Session, percorso: Path) -> int:
     """Porta nel database le vendite dello storico, una vendita per riga; ne restituisce il numero."""
     importate = 0
     with open(percorso, encoding="utf-8", newline="") as file:
-        with connessione:                           # tutto lo storico in una transazione
-            for dati in csv.DictReader(file):
-                cursore = connessione.execute(
-                    "INSERT INTO vendite (data) VALUES (?)", (dati["data"],)
-                )
-                connessione.execute(
-                    "INSERT INTO righe (vendita_id, isbn, copie, prezzo) VALUES (?, ?, ?, ?)",
-                    (cursore.lastrowid, dati["isbn"], int(dati["copie"]),
-                     in_centesimi(Decimal(dati["prezzo"]))),
-                )
-                importate += 1
+        for dati in csv.DictReader(file):
+            riga = RigaVendita(
+                libro_isbn=dati["isbn"],
+                copie=int(dati["copie"]),
+                prezzo_centesimi=in_centesimi(Decimal(dati["prezzo"])),
+            )
+            sessione.add(Vendita(data=dati["data"], righe=[riga]))
+            importate += 1
+    sessione.commit()                          # tutto lo storico in una transazione
     return importate
 
 
-def carica_catalogo_db(connessione: sqlite3.Connection) -> Catalogo:
-    """Legge i libri dal database e restituisce un oggetto Catalogo."""
-    libri: list[Libro] = []
-    cursore = connessione.execute(
-        "SELECT isbn, titolo, autore, editore, anno, genere, prezzo, copie FROM libri"
-    )
-    for isbn, titolo, autore, editore, anno, genere, prezzo, copie in cursore:
-        libri.append(Libro(isbn, titolo, autore, editore, anno, genere,
-                           da_centesimi(prezzo), copie))
-    return Catalogo(libri)
-
-
-def registra_vendita(connessione: sqlite3.Connection, vendita: Vendita) -> int:
-    """Registra la vendita e scarica le copie, tutto o niente; restituisce il numero della vendita."""
-    with connessione:
-        cursore = connessione.execute(
-            "INSERT INTO vendite (sconto) VALUES (?)", (in_centesimi(vendita.sconto),)
+def importa_prenotazioni(sessione: Session, percorso: Path) -> int:
+    """Porta nel database le prenotazioni del file JSON, se c'è; ne restituisce il numero."""
+    if not percorso.exists():
+        return 0
+    with open(percorso, encoding="utf-8") as file:
+        elenco = json.load(file)
+    for dati in elenco:
+        cliente = Cliente(
+            nome=dati["cliente"]["nome"],
+            telefono=dati["cliente"]["telefono"],
+            tessera=dati["cliente"]["tessera"],
         )
-        numero = cursore.lastrowid                  # il numero dato alla vendita appena inserita
-        assert numero is not None                   # dopo un INSERT c'è sempre: lo diciamo a mypy
-        for riga in vendita.righe:
-            scarico = connessione.execute(
-                "UPDATE libri SET copie = copie - 1 WHERE isbn = ? AND copie > 0", (riga.isbn,)
-            )
-            if scarico.rowcount == 0:
-                raise GiacenzaInsufficiente(f"{riga.titolo}: esaurito")
-            connessione.execute(
-                "INSERT INTO righe (vendita_id, isbn, copie, prezzo) VALUES (?, ?, 1, ?)",
-                (numero, riga.isbn, in_centesimi(riga.prezzo)),
-            )
-    return numero
+        sessione.add(Prenotazione(
+            numero=dati["numero"],
+            libro_isbn=dati["isbn"],
+            cliente=cliente,
+            stato=StatoPrenotazione(dati["stato"]),
+        ))
+    sessione.commit()
+    return len(elenco)
 
 
-def riepilogo(connessione: sqlite3.Connection) -> tuple[int, Decimal]:
+def registra_vendita(sessione: Session, vendita: Vendita) -> int:
+    """Registra la vendita e scarica le copie, tutto o niente; restituisce il numero della vendita."""
+    sessione.add(vendita)
+    for riga in vendita.righe:
+        # Lo stesso UPDATE del capitolo 13: toglie le copie solo se ci sono davvero
+        scarico = sessione.exec(
+            update(Libro)
+            .where(col(Libro.isbn) == riga.libro.isbn, col(Libro.copie) >= riga.copie)
+            .values(copie=col(Libro.copie) - riga.copie)
+        )
+        if scarico.rowcount == 0:
+            messaggio = f"{riga.libro.titolo}: esaurito"
+            sessione.rollback()                  # annulla tutto: vendita, righe, copie
+            raise GiacenzaInsufficiente(messaggio)
+    sessione.commit()
+    assert vendita.id is not None                # dopo il commit il numero c'è sempre
+    return vendita.id
+
+
+def riepilogo(sessione: Session) -> tuple[int, Decimal]:
     """Il numero delle vendite e l'incasso, già tolti gli sconti."""
-    vendite, sconti = connessione.execute(
-        "SELECT COUNT(*), SUM(sconto) FROM vendite"
-    ).fetchone()
-    (lordo,) = connessione.execute("SELECT SUM(prezzo * copie) FROM righe").fetchone()
-    if vendite == 0:                                    # senza righe, SUM restituisce None
+    vendite = sessione.exec(select(func.count(col(Vendita.id)))).one()
+    if vendite == 0:
         return 0, Decimal("0.00")
-    incasso: Decimal = da_centesimi(lordo - sconti)
-    return vendite, incasso
+    sconti = sessione.exec(select(func.sum(Vendita.sconto_centesimi))).one()
+    lordo = sessione.exec(
+        select(func.sum(col(RigaVendita.prezzo_centesimi) * col(RigaVendita.copie)))
+    ).one()
+    return vendite, da_centesimi(lordo - sconti)
 
 
-def piu_venduti(connessione: sqlite3.Connection, quanti: int = 3) -> list[tuple[str, int]]:
+def piu_venduti(sessione: Session, quanti: int = 3) -> list[tuple[str, int]]:
     """I titoli più venduti, con le copie, dal primo in giù."""
-    cursore = connessione.execute("""
-        SELECT libri.titolo, SUM(righe.copie) AS venduti
-        FROM righe
-        JOIN libri ON righe.isbn = libri.isbn
-        GROUP BY libri.isbn
-        ORDER BY venduti DESC
-        LIMIT ?
-    """, (quanti,))
-    classifica: list[tuple[str, int]] = cursore.fetchall()
+    venduti = func.sum(RigaVendita.copie).label("venduti")
+    domanda = (
+        select(Libro.titolo, venduti)
+        .join(RigaVendita)
+        .group_by(col(Libro.isbn))
+        .order_by(venduti.desc())
+        .limit(quanti)
+    )
+    classifica: list[tuple[str, int]] = []
+    for titolo, copie in sessione.exec(domanda):
+        classifica.append((titolo, copie))
     return classifica
