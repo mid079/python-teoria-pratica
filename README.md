@@ -13,7 +13,6 @@ Nel libro si costruisce, capitolo dopo capitolo, il programma di **Capoverso**, 
 | `capoverso/` | il programma della libreria, nello stato raggiunto alla fine del capitolo |
 | `esempi/` | gli esempi del testo che non fanno parte del progetto, divisi per capitolo |
 | `esercizi/` | testi e soluzioni degli esercizi di fine capitolo |
-| `dati/` | i dati di prova usati nel libro, con le loro licenze |
 | `figure/` | le figure del libro, divise per capitolo |
 
 ## Seguire il libro capitolo per capitolo
@@ -33,4 +32,4 @@ Python 3.14 o successivo. Il codice è scritto e verificato su Python 3.15 e 3.1
 
 ## Licenza
 
-Il codice è distribuito con licenza MIT (vedi `LICENSE`). I dati in `dati/` hanno ciascuno la propria licenza, indicata in `dati/README.md`.
+Il codice è distribuito con licenza MIT (vedi `LICENSE`). I dati di prova, cioè il catalogo, lo storico delle vendite e gli altri file in `capoverso/src/capoverso/dati/` ed `esercizi/`, sono inventati per il libro e sono distribuiti con la stessa licenza.
