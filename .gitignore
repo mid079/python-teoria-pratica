@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Ambienti virtuali (dal capitolo 6, con uv)
+.venv/
+
+# Cache degli strumenti
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Database e file generati dal programma (si ricreano con gli script)
+*.db
+*.sqlite3
+capoverso/output/
+capoverso/log/
+
+# Configurazione locale e segreti (capitoli 13 e 18)
+.env
+config.local.toml
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
