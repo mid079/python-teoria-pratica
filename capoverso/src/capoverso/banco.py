@@ -8,7 +8,7 @@ from capoverso.archivio import (
     salva_prenotazioni,
     salva_vendite,
 )
-from capoverso.catalogo import carica_catalogo, salva_catalogo
+from capoverso.catalogo import Catalogo, carica_catalogo, salva_catalogo
 from capoverso.errori import CapoversoErrore
 from capoverso.modelli import (
     Cliente,
@@ -25,17 +25,17 @@ FILE_VENDITE = CARTELLA_DATI / "vendite.json"
 FILE_PRENOTAZIONI = CARTELLA_DATI / "prenotazioni.json"
 
 
-def euro(importo):
+def euro(importo: Decimal) -> str:
     """Scrive un importo all'italiana, con due decimali e la virgola."""
     return f"{importo:.2f}".replace(".", ",")
 
 
-def riga(voce, importo):
+def riga(voce: str, importo: Decimal) -> str:
     """Una riga di scontrino: la voce a sinistra, l'importo a destra."""
     return f"{voce:<26}{euro(importo):>8}"
 
 
-def stampa_scontrino(vendita):
+def stampa_scontrino(vendita: Vendita) -> None:
     """Stampa le righe dei libri, poi il totale, lo sconto e l'importo da pagare."""
     print("-" * 34)
     for voce in vendita.righe:
@@ -48,7 +48,7 @@ def stampa_scontrino(vendita):
     print("-" * 34)
 
 
-def nuova_vendita(catalogo):
+def nuova_vendita(catalogo: Catalogo) -> Vendita:
     """Gestisce una vendita alla cassa e la restituisce."""
     vendita = Vendita()
     print("Scrivi gli ISBN uno alla volta, poi fine per chiudere lo scontrino.")
@@ -77,7 +77,7 @@ def nuova_vendita(catalogo):
     return vendita
 
 
-def nuova_prenotazione(catalogo, prenotazioni):
+def nuova_prenotazione(catalogo: Catalogo, prenotazioni: list[Prenotazione]) -> bool:
     """Registra la prenotazione di un libro; restituisce True se è andata a buon fine."""
     testo = input("ISBN del libro: ").strip()
     try:
@@ -94,7 +94,7 @@ def nuova_prenotazione(catalogo, prenotazioni):
     return True
 
 
-def aggiorna_prenotazione(prenotazioni):
+def aggiorna_prenotazione(prenotazioni: list[Prenotazione]) -> None:
     """Fa passare una prenotazione a un nuovo stato, scelto per nome."""
     testo = input("Numero della prenotazione: ").strip()
     if not testo.isdigit() or not 1 <= int(testo) <= len(prenotazioni):
@@ -114,12 +114,12 @@ def aggiorna_prenotazione(prenotazioni):
     print(f"Aggiornata: {prenotazione}")
 
 
-def prepara_ordine(catalogo, prenotazioni):
+def prepara_ordine(catalogo: Catalogo, prenotazioni: list[Prenotazione]) -> None:
     """Elenca i libri da ordinare: gli esauriti e quelli prenotati, ancora da ordinare."""
-    da_ordinare = []
+    da_ordinare: list[str] = []
     for libro in catalogo.esauriti():
         da_ordinare.append(f"{libro.isbn}  {libro.titolo} (esaurito)")
-    richieste = []
+    richieste: list[Prenotazione] = []
     for prenotazione in prenotazioni:
         if prenotazione.stato == StatoPrenotazione.RICHIESTA:
             richieste.append(prenotazione)
@@ -139,7 +139,7 @@ def prepara_ordine(catalogo, prenotazioni):
             print(f"Prenotazioni ordinate: {len(richieste)}")
 
 
-def stampa_menu():
+def stampa_menu() -> None:
     """Mostra le operazioni disponibili alla cassa."""
     print()
     print("1  Nuova vendita")
@@ -152,7 +152,7 @@ def stampa_menu():
     print("0  Esci")
 
 
-def main():
+def main() -> None:
     """Il programma del banco: carica i dati, poi mostra il menu finché non si esce."""
     try:
         catalogo = carica_catalogo(FILE_CATALOGO)

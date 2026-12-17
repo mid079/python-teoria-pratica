@@ -1,6 +1,8 @@
 """Il catalogo di Capoverso: gli ISBN, la ricerca e il file CSV dei libri."""
 import csv
+from collections.abc import Iterable, Iterator
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 
 from capoverso.errori import IsbnNonValido, LibroNonTrovato
 from capoverso.modelli import Libro
@@ -9,12 +11,12 @@ from capoverso.modelli import Libro
 CAMPI = ["isbn", "titolo", "autore", "editore", "anno", "genere", "prezzo", "copie"]
 
 
-def pulisci_isbn(testo):
+def pulisci_isbn(testo: str) -> str:
     """Toglie trattini e spazi da un ISBN scritto a mano o letto dal lettore."""
     return testo.replace("-", "").replace(" ", "")
 
 
-def valida_isbn(isbn):
+def valida_isbn(isbn: str) -> bool:
     """Restituisce True se l'ISBN ha 13 cifre e la cifra di controllo torna."""
     if len(isbn) != 13 or not isbn.isdigit():
         return False
@@ -32,21 +34,21 @@ def valida_isbn(isbn):
 class Catalogo:
     """L'insieme dei libri di Capoverso, cercati per ISBN o per titolo."""
 
-    def __init__(self, libri):
-        self.libri = {}                      # il catalogo è fatto di libri: ISBN -> Libro
+    def __init__(self, libri: Iterable[Libro]) -> None:
+        self.libri: dict[str, Libro] = {}    # il catalogo è fatto di libri: ISBN -> Libro
         for libro in libri:
             self.libri[libro.isbn] = libro
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.libri)
 
-    def __contains__(self, isbn):
+    def __contains__(self, isbn: object) -> bool:
         return isbn in self.libri
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[Libro]:
         return iter(self.libri.values())
 
-    def libro(self, testo):
+    def libro(self, testo: str) -> Libro:
         """Il libro con l'ISBN scritto in testo; solleva un'eccezione se non va."""
         isbn = pulisci_isbn(testo)
         if not valida_isbn(isbn):
@@ -55,26 +57,26 @@ class Catalogo:
             raise LibroNonTrovato(f"l'ISBN {isbn} non è nel catalogo")
         return self.libri[isbn]
 
-    def cerca(self, parola):
+    def cerca(self, parola: str) -> list[Libro]:
         """I libri il cui titolo contiene la parola cercata, senza badare alle maiuscole."""
-        trovati = []
+        trovati: list[Libro] = []
         for libro in self.libri.values():
             if parola.lower() in libro.titolo.lower():
                 trovati.append(libro)
         return trovati
 
-    def esauriti(self):
+    def esauriti(self) -> list[Libro]:
         """I libri senza copie in negozio."""
-        esauriti = []
+        esauriti: list[Libro] = []
         for libro in self.libri.values():
             if not libro.disponibile:
                 esauriti.append(libro)
         return esauriti
 
 
-def carica_catalogo(percorso):
+def carica_catalogo(percorso: Path) -> Catalogo:
     """Legge il catalogo da un file CSV e restituisce un oggetto Catalogo."""
-    libri = []
+    libri: list[Libro] = []
     numero_riga = 1                          # la riga 1 è l'intestazione
     with open(percorso, encoding="utf-8", newline="") as file:
         for dati in csv.DictReader(file):
@@ -101,7 +103,7 @@ def carica_catalogo(percorso):
     return Catalogo(libri)
 
 
-def salva_catalogo(catalogo, percorso):
+def salva_catalogo(catalogo: Catalogo, percorso: Path) -> None:
     """Riscrive il file CSV del catalogo, con le copie aggiornate."""
     with open(percorso, "w", encoding="utf-8", newline="") as file:
         scrittore = csv.DictWriter(file, fieldnames=CAMPI)

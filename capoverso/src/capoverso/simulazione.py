@@ -31,12 +31,12 @@ ULTIMO_MESE = {
 }
 
 
-def genera_vendite(seme=2025):
+def genera_vendite(seme: int = 2025) -> list[tuple[str, str, int]]:
     """Genera le righe di un anno di vendite; lo stesso seme dà sempre le stesse righe."""
     random.seed(seme)
     isbn_possibili = list(PESI.keys())
     pesi = list(PESI.values())
-    righe = []
+    righe: list[tuple[str, str, int]] = []
     for mese in range(1, 13):
         for giorno in range(1, GIORNI_DEL_MESE[mese - 1] + 1):
             for _ in range(random.randint(0, 6)):        # da 0 a 6 vendite al giorno
@@ -48,7 +48,7 @@ def genera_vendite(seme=2025):
     return righe
 
 
-def main():
+def main() -> None:
     """Scrive il file dello storico, con titolo e prezzo presi dal catalogo."""
     catalogo = carica_catalogo(FILE_CATALOGO)
     righe = genera_vendite()

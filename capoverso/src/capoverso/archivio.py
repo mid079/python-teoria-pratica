@@ -1,27 +1,30 @@
 """L'archivio di Capoverso: le vendite e le prenotazioni, conservate in file JSON."""
 import json
+from pathlib import Path
+from typing import Any
 
 from capoverso.modelli import Cliente, Prenotazione, StatoPrenotazione
 
 
-def carica_vendite(percorso):
+def carica_vendite(percorso: Path) -> list[dict[str, Any]]:
     """Legge le vendite salvate; se il file non c'è ancora, restituisce una lista vuota."""
     if not percorso.exists():
         return []
     with open(percorso, encoding="utf-8") as file:
         try:
-            return json.load(file)
+            vendite: list[dict[str, Any]] = json.load(file)
         except json.JSONDecodeError:
             raise ValueError(f"il file {percorso.name} è danneggiato")
+    return vendite
 
 
-def salva_vendite(vendite, percorso):
+def salva_vendite(vendite: list[dict[str, Any]], percorso: Path) -> None:
     """Scrive tutte le vendite nel file JSON."""
     with open(percorso, "w", encoding="utf-8") as file:
         json.dump(vendite, file, ensure_ascii=False, indent=2)
 
 
-def prenotazione_come_dizionario(prenotazione):
+def prenotazione_come_dizionario(prenotazione: Prenotazione) -> dict[str, Any]:
     """Una prenotazione come dizionario di valori semplici, per il file JSON."""
     return {
         "numero": prenotazione.numero,
@@ -36,7 +39,7 @@ def prenotazione_come_dizionario(prenotazione):
     }
 
 
-def prenotazione_da_dizionario(dati):
+def prenotazione_da_dizionario(dati: dict[str, Any]) -> Prenotazione:
     """Ricostruisce una prenotazione dal dizionario letto dal file JSON."""
     cliente = Cliente(
         nome=dati["cliente"]["nome"],
@@ -52,7 +55,7 @@ def prenotazione_da_dizionario(dati):
     )
 
 
-def carica_prenotazioni(percorso):
+def carica_prenotazioni(percorso: Path) -> list[Prenotazione]:
     """Legge le prenotazioni salvate; se il file non c'è ancora, restituisce una lista vuota."""
     if not percorso.exists():
         return []
@@ -61,15 +64,15 @@ def carica_prenotazioni(percorso):
             elenco = json.load(file)
         except json.JSONDecodeError:
             raise ValueError(f"il file {percorso.name} è danneggiato")
-    prenotazioni = []
+    prenotazioni: list[Prenotazione] = []
     for dati in elenco:
         prenotazioni.append(prenotazione_da_dizionario(dati))
     return prenotazioni
 
 
-def salva_prenotazioni(prenotazioni, percorso):
+def salva_prenotazioni(prenotazioni: list[Prenotazione], percorso: Path) -> None:
     """Scrive tutte le prenotazioni nel file JSON."""
-    elenco = []
+    elenco: list[dict[str, Any]] = []
     for prenotazione in prenotazioni:
         elenco.append(prenotazione_come_dizionario(prenotazione))
     with open(percorso, "w", encoding="utf-8") as file:

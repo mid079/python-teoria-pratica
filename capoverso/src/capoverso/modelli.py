@@ -2,13 +2,14 @@
 from dataclasses import dataclass, field
 from decimal import Decimal, ROUND_HALF_UP
 from enum import Enum
+from typing import Any
 
 from capoverso.errori import GiacenzaInsufficiente, TransizioneNonAmmessa
 
 SCONTO_TESSERA = Decimal("5")            # la percentuale di sconto della tessera
 
 
-def calcola_sconto(totale, percentuale=SCONTO_TESSERA):
+def calcola_sconto(totale: Decimal, percentuale: Decimal = SCONTO_TESSERA) -> Decimal:
     """Lo sconto in euro sul totale, arrotondato al centesimo come alla cassa."""
     sconto = totale * percentuale / 100
     return sconto.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -27,22 +28,22 @@ class Libro:
     prezzo: Decimal
     copie: int = 0
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.titolo}, {self.autore} ({self.editore}, {self.anno})"
 
     @property
-    def disponibile(self):
+    def disponibile(self) -> bool:
         """True se in negozio c'è almeno una copia."""
         return self.copie > 0
 
-    def vendi(self):
+    def vendi(self) -> None:
         """Toglie una copia; se il libro è esaurito solleva GiacenzaInsufficiente."""
         if not self.disponibile:
             raise GiacenzaInsufficiente(f"{self.titolo}: esaurito")
         self.copie -= 1
 
     @property
-    def prezzo_tessera(self):
+    def prezzo_tessera(self) -> Decimal:
         """Il prezzo per chi ha la tessera, con lo sconto già tolto."""
         return self.prezzo - calcola_sconto(self.prezzo)
 
@@ -62,12 +63,12 @@ class Vendita:
     righe: list[RigaVendita] = field(default_factory=list)
     sconto: Decimal = Decimal("0.00")
 
-    def aggiungi(self, libro):
+    def aggiungi(self, libro: Libro) -> None:
         """Aggiunge una riga con il titolo e il prezzo del libro."""
         self.righe.append(RigaVendita(libro.titolo, libro.prezzo))
 
     @property
-    def totale(self):
+    def totale(self) -> Decimal:
         """La somma dei prezzi delle righe."""
         totale = Decimal("0.00")
         for riga in self.righe:
@@ -75,13 +76,13 @@ class Vendita:
         return totale
 
     @property
-    def pagato(self):
+    def pagato(self) -> Decimal:
         """Quanto paga il cliente: il totale meno lo sconto."""
         return self.totale - self.sconto
 
-    def come_dizionario(self):
+    def come_dizionario(self) -> dict[str, Any]:
         """La vendita come dizionario di testi, pronta per il file JSON."""
-        righe = []
+        righe: list[dict[str, str]] = []
         for riga in self.righe:
             righe.append({"titolo": riga.titolo, "prezzo": str(riga.prezzo)})
         return {"righe": righe, "sconto": str(self.sconto), "pagato": str(self.pagato)}
@@ -107,7 +108,7 @@ class StatoPrenotazione(Enum):
 
 
 # Per ogni stato, gli stati in cui una prenotazione può passare
-TRANSIZIONI = {
+TRANSIZIONI: dict[StatoPrenotazione, set[StatoPrenotazione]] = {
     StatoPrenotazione.RICHIESTA: {StatoPrenotazione.ORDINATA, StatoPrenotazione.ANNULLATA},
     StatoPrenotazione.ORDINATA: {StatoPrenotazione.ARRIVATA, StatoPrenotazione.ANNULLATA},
     StatoPrenotazione.ARRIVATA: {StatoPrenotazione.RITIRATA, StatoPrenotazione.ANNULLATA},
@@ -126,15 +127,15 @@ class Prenotazione:
     cliente: Cliente
     stato: StatoPrenotazione = StatoPrenotazione.RICHIESTA
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"n. {self.numero}  {self.titolo} per {self.cliente.nome} ({self.stato.value})"
 
     @property
-    def aperta(self):
+    def aperta(self) -> bool:
         """True finché la prenotazione non è ritirata o annullata."""
         return len(TRANSIZIONI[self.stato]) > 0
 
-    def passa_a(self, nuovo_stato):
+    def passa_a(self, nuovo_stato: StatoPrenotazione) -> None:
         """Cambia stato, se la regola lo permette; altrimenti solleva TransizioneNonAmmessa."""
         if nuovo_stato not in TRANSIZIONI[self.stato]:
             raise TransizioneNonAmmessa(

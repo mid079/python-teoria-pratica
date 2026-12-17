@@ -1,12 +1,14 @@
 """Le statistiche di Capoverso, calcolate dallo storico delle vendite."""
 import csv
 from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 
 from capoverso.banco import euro
-from capoverso.catalogo import carica_catalogo
+from capoverso.catalogo import Catalogo, carica_catalogo
+from capoverso.modelli import Libro
 
 CARTELLA_DATI = Path(__file__).parent / "dati"
 FILE_CATALOGO = CARTELLA_DATI / "catalogo.csv"
@@ -24,16 +26,16 @@ class VenditaStorica:
     prezzo: Decimal
 
     @property
-    def mese(self):
+    def mese(self) -> str:
         """Il mese della vendita, nella forma AAAA-MM."""
         return self.data[:7]
 
     @property
-    def importo(self):
+    def importo(self) -> Decimal:
         return self.prezzo * self.copie
 
 
-def leggi_storico(percorso):
+def leggi_storico(percorso: Path) -> Iterator[VenditaStorica]:
     """Restituisce le vendite dello storico una alla volta, senza tenerle tutte in memoria."""
     with open(percorso, encoding="utf-8", newline="") as file:
         for dati in csv.DictReader(file):
@@ -46,30 +48,30 @@ def leggi_storico(percorso):
             )
 
 
-def classifica(vendite, quanti=3):
+def classifica(vendite: Iterable[VenditaStorica], quanti: int = 3) -> list[tuple[str, int]]:
     """I titoli più venduti, con le copie, dal più venduto in giù."""
-    copie_per_titolo = Counter()
+    copie_per_titolo: Counter[str] = Counter()
     for vendita in vendite:
         copie_per_titolo[vendita.titolo] += vendita.copie
     return copie_per_titolo.most_common(quanti)
 
 
-def incasso_per_mese(vendite):
+def incasso_per_mese(vendite: Iterable[VenditaStorica]) -> dict[str, Decimal]:
     """Un dizionario mese -> incasso, con i mesi in ordine."""
-    incassi = defaultdict(Decimal)
+    incassi: defaultdict[str, Decimal] = defaultdict(Decimal)
     for vendita in vendite:
         incassi[vendita.mese] += vendita.importo
     return dict(sorted(incassi.items()))
 
 
-def libri_fermi(catalogo, vendite, dal_mese):
+def libri_fermi(catalogo: Catalogo, vendite: Iterable[VenditaStorica], dal_mese: str) -> list[Libro]:
     """I libri del catalogo che non hanno venduto niente da dal_mese in poi."""
     venduti = {vendita.isbn for vendita in vendite if vendita.mese >= dal_mese}
     fermi = [libro for libro in catalogo if libro.isbn not in venduti]
     return sorted(fermi, key=lambda libro: libro.titolo)
 
 
-def main():
+def main() -> None:
     """Stampa il riepilogo dell'anno: incassi, classifiche e libri fermi."""
     catalogo = carica_catalogo(FILE_CATALOGO)
     vendite = list(leggi_storico(FILE_STORICO))
