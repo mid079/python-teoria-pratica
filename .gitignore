@@ -29,3 +29,4 @@ config.local.toml
 Thumbs.db
 capoverso/src/capoverso/dati/vendite.json
 capoverso/src/capoverso/dati/prenotazioni.json
+capoverso/src/capoverso/dati/cache/

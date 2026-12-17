@@ -12,6 +12,7 @@ from capoverso.catalogo import Catalogo
 from capoverso.database import (
     crea_motore,
     libera_scadute,
+    libro_da_scheda,
     importa_catalogo,
     importa_prenotazioni,
     importa_storico,
@@ -20,6 +21,7 @@ from capoverso.database import (
     riepilogo,
 )
 from capoverso.errori import GiacenzaInsufficiente
+from capoverso.openlibrary import Scheda
 from capoverso.modelli import (
     Autore,
     Cliente,
@@ -128,3 +130,13 @@ def test_prenotazioni_scadute(sessione: Session, catalogo: Catalogo) -> None:
     assert arrivata.stato == StatoPrenotazione.ANNULLATA
     assert arrivata.data_stato == date(2026, 12, 17)
     assert recente.stato == StatoPrenotazione.ARRIVATA
+
+
+def test_libro_da_scheda_riusa_i_nomi(sessione: Session) -> None:
+    scheda = Scheda("9788804492948", "La coscienza di Zeno", ["Italo Svevo"], "Il Ponte", 1988)
+    libro = libro_da_scheda(sessione, scheda, "romanzo", Decimal("12.00"), 2)
+    sessione.add(libro)
+    sessione.commit()
+    assert libro.editore is not None and libro.editore.id == 2       # Il Ponte c'era già
+    assert libro.genere is not None and libro.genere.nome == "romanzo"
+    assert str(libro) == "La coscienza di Zeno, Italo Svevo (Il Ponte, 1988)"

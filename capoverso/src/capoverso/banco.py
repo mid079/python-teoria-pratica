@@ -1,18 +1,20 @@
 """Il banco di Capoverso: la cassa, lo scontrino, le prenotazioni e il menu."""
 import logging
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+import httpx
 from sqlalchemy import Engine
 from sqlmodel import Session, col, select
 
 from capoverso.calendario import data_italiana, oggi
-from capoverso.catalogo import Catalogo
+from capoverso.catalogo import Catalogo, pulisci_isbn, valida_isbn
 from capoverso.configurazione import carica_configurazione, configura_log
 from capoverso.database import (
     crea_motore,
     libera_scadute,
+    libro_da_scheda,
     piu_venduti,
     registra_vendita,
     riepilogo,
@@ -26,12 +28,14 @@ from capoverso.modelli import (
     calcola_sconto,
     in_centesimi,
 )
+from capoverso.openlibrary import OpenLibraryNonRisponde, crea_client, scheda_da_isbn
 
 # I file dei dati stanno nella cartella dati, accanto ai moduli del pacchetto
 CARTELLA_DATI = Path(__file__).parent / "dati"
 FILE_CATALOGO = CARTELLA_DATI / "catalogo.csv"
 FILE_PRENOTAZIONI = CARTELLA_DATI / "prenotazioni.json"
 FILE_DATABASE = CARTELLA_DATI / "capoverso.db"
+CARTELLA_CACHE = CARTELLA_DATI / "cache"         # le schede già scaricate da Open Library
 
 log = logging.getLogger(__name__)
 
@@ -166,6 +170,39 @@ def prenotazioni_aperte(sessione: Session, giorni_per_ritirare: int) -> None:
         print("Nessuna prenotazione aperta")
 
 
+def nuovo_libro(sessione: Session, client: httpx.Client) -> None:
+    """Aggiunge al catalogo un libro nuovo, con la scheda presa da Open Library."""
+    isbn = pulisci_isbn(input("ISBN del libro nuovo: ").strip())
+    if not valida_isbn(isbn):
+        print(f"ISBN non valido: {isbn}")
+        return
+    if isbn in Catalogo(sessione):
+        print("Questo libro è già nel catalogo")
+        return
+    try:
+        scheda = scheda_da_isbn(client, isbn, CARTELLA_CACHE)
+    except OpenLibraryNonRisponde:
+        print("Open Library non risponde: riprova più tardi")
+        return
+    if scheda is None:
+        print("Open Library non conosce questo ISBN")
+        return
+    autori = ", ".join(scheda.autori)
+    print(f"Trovato: {scheda.titolo}, {autori} ({scheda.editore}, {scheda.anno})")
+    genere = input("Genere: ").strip()
+    try:
+        prezzo = Decimal(input("Prezzo: ").strip().replace(",", "."))
+        copie = int(input("Copie: ").strip())
+    except (InvalidOperation, ValueError):
+        print("Prezzo o copie non validi: il libro non è stato aggiunto")
+        return
+    libro = libro_da_scheda(sessione, scheda, genere, prezzo, copie)
+    sessione.add(libro)
+    sessione.commit()
+    log.info("Libro aggiunto al catalogo: %s", libro.isbn)
+    print(f"Aggiunto al catalogo: {libro}")
+
+
 def stampa_menu() -> None:
     """Mostra le operazioni disponibili alla cassa."""
     print()
@@ -176,11 +213,13 @@ def stampa_menu() -> None:
     print("5  Nuova prenotazione")
     print("6  Prenotazioni aperte")
     print("7  Aggiorna una prenotazione")
+    print("8  Nuovo libro dall'ISBN")
     print("0  Esci")
 
 
-def esegui(scelta: str, sessione: Session, configurazione: dict[str, Any]) -> None:
-    """Esegue l'operazione scelta nel menu, con la sessione e la configurazione date."""
+def esegui(scelta: str, sessione: Session, configurazione: dict[str, Any],
+           client: httpx.Client) -> None:
+    """Esegue l'operazione scelta nel menu, con la sessione, la configurazione e il client dati."""
     if scelta == "1":
         vendita = nuova_vendita(Catalogo(sessione))
         if len(vendita.righe) > 0:
@@ -210,6 +249,8 @@ def esegui(scelta: str, sessione: Session, configurazione: dict[str, Any]) -> No
         prenotazioni_aperte(sessione, configurazione["negozio"]["giorni_per_ritirare"])
     elif scelta == "7":
         aggiorna_prenotazione(sessione)
+    elif scelta == "8":
+        nuovo_libro(sessione, client)
     else:
         print("Scelta non valida")
 
@@ -223,6 +264,7 @@ def main() -> None:
     configura_log(configurazione)
     log.info("Banco aperto")
     motore: Engine = crea_motore(f"sqlite:///{FILE_DATABASE}")
+    client = crea_client(configurazione["openlibrary"]["user_agent"])
     with Session(motore) as sessione:
         print(f"{configurazione['negozio']['nome']} - cassa - {data_italiana(oggi())}")
         print(f"Catalogo: {len(Catalogo(sessione))} libri, "
@@ -235,12 +277,13 @@ def main() -> None:
         stampa_menu()
         scelta = input("Scelta: ").strip()
         if scelta == "0":
+            client.close()
             log.info("Banco chiuso")
             print("Arrivederci")
             break
         try:
             with Session(motore) as sessione:    # una sessione nuova per ogni operazione
-                esegui(scelta, sessione, configurazione)
+                esegui(scelta, sessione, configurazione, client)
         except Exception:
             log.exception("Errore inatteso nell'operazione %s", scelta)
             print("Qualcosa è andato storto: i dettagli sono nel registro")

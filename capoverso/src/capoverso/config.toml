@@ -8,3 +8,8 @@ giorni_per_ritirare = 15        # dopo questi giorni una prenotazione arrivata s
 [log]
 file = "log/capoverso.log"      # rispetto alla cartella del progetto
 livello = "INFO"                # DEBUG, INFO, WARNING, ERROR o CRITICAL
+
+[openlibrary]
+# Open Library chiede a chi usa le sue API di presentarsi: nome del programma e un contatto.
+# Metti il tuo indirizzo email in config.local.toml, nella stessa sezione.
+user_agent = "Capoverso/0.1 (esempio del libro Python. Teoria e pratica della programmazione)"

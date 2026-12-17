@@ -12,8 +12,12 @@ from sqlalchemy import Engine, event, func, update
 from sqlmodel import Session, SQLModel, col, create_engine, select
 
 from capoverso.errori import GiacenzaInsufficiente
+from capoverso.openlibrary import Scheda
 from capoverso.modelli import (
+    Autore,
     Cliente,
+    Editore,
+    Genere,
     Libro,
     Prenotazione,
     RigaVendita,
@@ -144,3 +148,23 @@ def piu_venduti(sessione: Session, quanti: int = 3) -> list[tuple[str, int]]:
     for titolo, copie in sessione.exec(domanda):
         classifica.append((titolo, copie))
     return classifica
+
+
+def libro_da_scheda(sessione: Session, scheda: Scheda, genere: str, prezzo: Decimal,
+                    copie: int) -> Libro:
+    """Un libro nuovo con i dati della scheda; editore, genere e autori già noti si riusano."""
+    editore = sessione.exec(select(Editore).where(Editore.nome == scheda.editore)).first()
+    if editore is None:
+        editore = Editore(nome=scheda.editore)
+    trovato = sessione.exec(select(Genere).where(Genere.nome == genere)).first()
+    if trovato is None:
+        trovato = Genere(nome=genere)
+    autori: list[Autore] = []
+    for nome in scheda.autori:
+        autore = sessione.exec(select(Autore).where(Autore.nome == nome)).first()
+        if autore is None:
+            autore = Autore(nome=nome)
+        autori.append(autore)
+    return Libro(isbn=scheda.isbn, titolo=scheda.titolo, anno=scheda.anno if scheda.anno is not None else 0,
+                 prezzo_centesimi=in_centesimi(prezzo), copie=copie,
+                 editore=editore, genere=trovato, autori=autori)
