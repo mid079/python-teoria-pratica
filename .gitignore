@@ -27,3 +27,4 @@ config.local.toml
 .idea/
 .DS_Store
 Thumbs.db
+capoverso/dati/vendite.json
