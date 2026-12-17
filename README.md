@@ -14,7 +14,7 @@ Nel libro si costruisce, capitolo dopo capitolo, il programma di **Capoverso**, 
 | `esempi/` | gli esempi del testo che non fanno parte del progetto, divisi per capitolo |
 | `esercizi/` | testi e soluzioni degli esercizi di fine capitolo |
 | `dati/` | i dati di prova usati nel libro, con le loro licenze |
-| `figure/` | il codice che genera i grafici e i prompt delle illustrazioni |
+| `figure/` | le figure del libro, divise per capitolo |
 
 ## Seguire il libro capitolo per capitolo
 
