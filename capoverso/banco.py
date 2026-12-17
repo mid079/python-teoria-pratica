@@ -1,5 +1,11 @@
-# banco.py: il banco di Capoverso, organizzato in funzioni
+# banco.py: il banco di Capoverso, con il catalogo in un file CSV
+import csv
 from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
+
+# Il catalogo sta nella cartella dati, accanto al programma
+CARTELLA_DATI = Path(__file__).parent / "dati"
+FILE_CATALOGO = CARTELLA_DATI / "catalogo.csv"
 
 
 def pulisci_isbn(testo):
@@ -69,23 +75,41 @@ def stampa_scontrino(carrello, sconto):
     print("-" * 34)
 
 
-# Il catalogo: per ogni ISBN, la scheda del libro (codici inventati ma validi)
-catalogo = {
-    "9788800000017": {"titolo": "I promessi sposi", "autore": "Alessandro Manzoni",
-                      "prezzo": Decimal("12.50"), "copie": 3},
-    "9788800000024": {"titolo": "Il fu Mattia Pascal", "autore": "Luigi Pirandello",
-                      "prezzo": Decimal("9.90"), "copie": 2},
-    "9788800000031": {"titolo": "I Malavoglia", "autore": "Giovanni Verga",
-                      "prezzo": Decimal("10.50"), "copie": 0},
-    "9788800000048": {"titolo": "Le avventure di Pinocchio", "autore": "Carlo Collodi",
-                      "prezzo": Decimal("8.90"), "copie": 5},
-    "9788800000055": {"titolo": "La coscienza di Zeno", "autore": "Italo Svevo",
-                      "prezzo": Decimal("13.00"), "copie": 1},
-}
+def carica_catalogo(percorso):
+    """Legge il catalogo da un file CSV e restituisce un dizionario ISBN -> scheda."""
+    catalogo = {}
+    with open(percorso, encoding="utf-8", newline="") as file:
+        for dati in csv.DictReader(file):
+            isbn = pulisci_isbn(dati["isbn"])
+            catalogo[isbn] = {
+                "titolo": dati["titolo"],
+                "autore": dati["autore"],
+                "prezzo": Decimal(dati["prezzo"]),     # dal testo al Decimal
+                "copie": int(dati["copie"]),           # dal testo al numero intero
+            }
+    return catalogo
 
+
+def salva_catalogo(catalogo, percorso):
+    """Riscrive il file CSV del catalogo, con le copie aggiornate."""
+    with open(percorso, "w", encoding="utf-8", newline="") as file:
+        scrittore = csv.DictWriter(file, fieldnames=["isbn", "titolo", "autore", "prezzo", "copie"])
+        scrittore.writeheader()
+        for isbn, scheda in catalogo.items():
+            scrittore.writerow({
+                "isbn": isbn,
+                "titolo": scheda["titolo"],
+                "autore": scheda["autore"],
+                "prezzo": scheda["prezzo"],
+                "copie": scheda["copie"],
+            })
+
+
+catalogo = carica_catalogo(FILE_CATALOGO)
 carrello = []   # le righe dello scontrino: coppie (titolo, prezzo)
 
 print("Capoverso - cassa")
+print(f"Catalogo caricato: {len(catalogo)} libri")
 print("Scrivi un ISBN, oppure ? e una parola per cercare un titolo. fine per chiudere.")
 
 while True:
@@ -126,3 +150,5 @@ else:
     else:
         sconto = Decimal("0.00")
     stampa_scontrino(carrello, sconto)
+    salva_catalogo(catalogo, FILE_CATALOGO)      # le copie vendute restano salvate
+    print("Catalogo aggiornato")
