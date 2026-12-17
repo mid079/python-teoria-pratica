@@ -2,13 +2,15 @@
 from decimal import Decimal
 from pathlib import Path
 
-from capoverso.archivio import (
-    carica_prenotazioni,
-    carica_vendite,
-    salva_prenotazioni,
-    salva_vendite,
+from capoverso.archivio import carica_prenotazioni, salva_prenotazioni
+from capoverso.catalogo import Catalogo
+from capoverso.database import (
+    carica_catalogo_db,
+    connetti,
+    piu_venduti,
+    registra_vendita,
+    riepilogo,
 )
-from capoverso.catalogo import Catalogo, carica_catalogo, salva_catalogo
 from capoverso.errori import CapoversoErrore
 from capoverso.modelli import (
     Cliente,
@@ -21,7 +23,7 @@ from capoverso.modelli import (
 # I file dei dati stanno nella cartella dati, accanto ai moduli del pacchetto
 CARTELLA_DATI = Path(__file__).parent / "dati"
 FILE_CATALOGO = CARTELLA_DATI / "catalogo.csv"
-FILE_VENDITE = CARTELLA_DATI / "vendite.json"
+FILE_DATABASE = CARTELLA_DATI / "capoverso.db"
 FILE_PRENOTAZIONI = CARTELLA_DATI / "prenotazioni.json"
 
 
@@ -153,20 +155,21 @@ def stampa_menu() -> None:
 
 
 def main() -> None:
-    """Il programma del banco: carica i dati, poi mostra il menu finché non si esce."""
-    try:
-        catalogo = carica_catalogo(FILE_CATALOGO)
-        vendite = carica_vendite(FILE_VENDITE)
-        prenotazioni = carica_prenotazioni(FILE_PRENOTAZIONI)
-    except FileNotFoundError:
-        print(f"Non trovo il file del catalogo: {FILE_CATALOGO}")
+    """Il programma del banco: apre il database, poi mostra il menu finché non si esce."""
+    if not FILE_DATABASE.exists():
+        print("Il database non c'è ancora: crealo con uv run importa-dati")
         return
+    connessione = connetti(FILE_DATABASE)
+    catalogo = carica_catalogo_db(connessione)
+    try:
+        prenotazioni = carica_prenotazioni(FILE_PRENOTAZIONI)
     except ValueError as errore:
         print(f"Problema nei dati: {errore}")
         return
 
+    numero_vendite, _ = riepilogo(connessione)
     print("Capoverso - cassa")
-    print(f"Catalogo caricato: {len(catalogo)} libri, {len(vendite)} vendite registrate")
+    print(f"Catalogo caricato: {len(catalogo)} libri, {numero_vendite} vendite registrate")
 
     while True:
         stampa_menu()
@@ -174,9 +177,12 @@ def main() -> None:
         if scelta == "1":
             vendita = nuova_vendita(catalogo)
             if len(vendita.righe) > 0:
-                vendite.append(vendita.come_dizionario())
-                salva_vendite(vendite, FILE_VENDITE)
-                salva_catalogo(catalogo, FILE_CATALOGO)
+                try:
+                    numero = registra_vendita(connessione, vendita)
+                    print(f"Vendita n. {numero} registrata")
+                except CapoversoErrore as errore:
+                    print(f"Vendita annullata: {errore}")
+                catalogo = carica_catalogo_db(connessione)     # le copie come sono nel database
         elif scelta == "2":
             parola = input("Parola del titolo: ").strip()
             trovati = catalogo.cerca(parola)
@@ -188,10 +194,11 @@ def main() -> None:
             prepara_ordine(catalogo, prenotazioni)
             salva_prenotazioni(prenotazioni, FILE_PRENOTAZIONI)
         elif scelta == "4":
-            incasso = Decimal("0.00")
-            for registrata in vendite:
-                incasso += Decimal(registrata["pagato"])
-            print(f"Vendite: {len(vendite)}, incasso: {euro(incasso)} euro")
+            numero_vendite, incasso = riepilogo(connessione)
+            print(f"Vendite: {numero_vendite}, incasso: {euro(incasso)} euro")
+            print("I più venduti:")
+            for titolo, copie in piu_venduti(connessione):
+                print(f"  {titolo:<26}{copie:>5} copie")
         elif scelta == "5":
             if nuova_prenotazione(catalogo, prenotazioni):
                 salva_prenotazioni(prenotazioni, FILE_PRENOTAZIONI)
@@ -207,6 +214,7 @@ def main() -> None:
             aggiorna_prenotazione(prenotazioni)
             salva_prenotazioni(prenotazioni, FILE_PRENOTAZIONI)
         elif scelta == "0":
+            connessione.close()
             print("Arrivederci")
             break
         else:

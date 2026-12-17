@@ -52,6 +52,7 @@ class Libro:
 class RigaVendita:
     """Una riga dello scontrino: non cambia più, una volta scritta."""
 
+    isbn: str
     titolo: str
     prezzo: Decimal
 
@@ -64,8 +65,8 @@ class Vendita:
     sconto: Decimal = Decimal("0.00")
 
     def aggiungi(self, libro: Libro) -> None:
-        """Aggiunge una riga con il titolo e il prezzo del libro."""
-        self.righe.append(RigaVendita(libro.titolo, libro.prezzo))
+        """Aggiunge una riga con l'ISBN, il titolo e il prezzo del libro."""
+        self.righe.append(RigaVendita(libro.isbn, libro.titolo, libro.prezzo))
 
     @property
     def totale(self) -> Decimal:

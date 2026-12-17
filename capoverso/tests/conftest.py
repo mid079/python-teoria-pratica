@@ -1,9 +1,12 @@
 """Le fixture condivise dai test di Capoverso."""
+import sqlite3
+from collections.abc import Iterator
 from decimal import Decimal
 
 import pytest
 
 from capoverso.catalogo import Catalogo
+from capoverso.database import connetti, importa_catalogo
 from capoverso.modelli import Libro
 
 
@@ -18,3 +21,12 @@ def catalogo() -> Catalogo:
         Libro("9788800000062", "Cuore", "Edmondo De Amicis",
               "Il Ponte", 2022, "ragazzi", Decimal("9.50"), 4),
     ])
+
+
+@pytest.fixture
+def database(catalogo: Catalogo) -> Iterator[sqlite3.Connection]:
+    """Un database in memoria con i libri del catalogo di prova."""
+    connessione = connetti(":memory:")
+    importa_catalogo(connessione, catalogo)
+    yield connessione                        # il test usa il database...
+    connessione.close()                      # ...poi la fixture lo chiude

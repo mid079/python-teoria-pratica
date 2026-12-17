@@ -1,27 +1,9 @@
-"""L'archivio di Capoverso: le vendite e le prenotazioni, conservate in file JSON."""
+"""L'archivio di Capoverso: le prenotazioni, conservate in un file JSON."""
 import json
 from pathlib import Path
 from typing import Any
 
 from capoverso.modelli import Cliente, Prenotazione, StatoPrenotazione
-
-
-def carica_vendite(percorso: Path) -> list[dict[str, Any]]:
-    """Legge le vendite salvate; se il file non c'è ancora, restituisce una lista vuota."""
-    if not percorso.exists():
-        return []
-    with open(percorso, encoding="utf-8") as file:
-        try:
-            vendite: list[dict[str, Any]] = json.load(file)
-        except json.JSONDecodeError:
-            raise ValueError(f"il file {percorso.name} è danneggiato")
-    return vendite
-
-
-def salva_vendite(vendite: list[dict[str, Any]], percorso: Path) -> None:
-    """Scrive tutte le vendite nel file JSON."""
-    with open(percorso, "w", encoding="utf-8") as file:
-        json.dump(vendite, file, ensure_ascii=False, indent=2)
 
 
 def prenotazione_come_dizionario(prenotazione: Prenotazione) -> dict[str, Any]:
