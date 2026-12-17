@@ -1,0 +1,87 @@
+"""I modelli di Capoverso: i libri, le vendite e i clienti."""
+from dataclasses import dataclass, field
+from decimal import Decimal, ROUND_HALF_UP
+
+SCONTO_TESSERA = Decimal("5")            # la percentuale di sconto della tessera
+
+
+def calcola_sconto(totale, percentuale=SCONTO_TESSERA):
+    """Lo sconto in euro sul totale, arrotondato al centesimo come alla cassa."""
+    sconto = totale * percentuale / 100
+    return sconto.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+@dataclass
+class Libro:
+    """Un libro del catalogo, con le copie presenti in negozio."""
+
+    isbn: str
+    titolo: str
+    autore: str
+    editore: str
+    anno: int
+    genere: str
+    prezzo: Decimal
+    copie: int = 0
+
+    def __str__(self):
+        return f"{self.titolo}, {self.autore} ({self.editore}, {self.anno})"
+
+    @property
+    def disponibile(self):
+        """True se in negozio c'è almeno una copia."""
+        return self.copie > 0
+
+    @property
+    def prezzo_tessera(self):
+        """Il prezzo per chi ha la tessera, con lo sconto già tolto."""
+        return self.prezzo - calcola_sconto(self.prezzo)
+
+
+@dataclass(frozen=True)
+class RigaVendita:
+    """Una riga dello scontrino: non cambia più, una volta scritta."""
+
+    titolo: str
+    prezzo: Decimal
+
+
+@dataclass
+class Vendita:
+    """Una vendita alla cassa: le righe dello scontrino e lo sconto."""
+
+    righe: list[RigaVendita] = field(default_factory=list)
+    sconto: Decimal = Decimal("0.00")
+
+    def aggiungi(self, libro):
+        """Aggiunge una riga con il titolo e il prezzo del libro."""
+        self.righe.append(RigaVendita(libro.titolo, libro.prezzo))
+
+    @property
+    def totale(self):
+        """La somma dei prezzi delle righe."""
+        totale = Decimal("0.00")
+        for riga in self.righe:
+            totale += riga.prezzo
+        return totale
+
+    @property
+    def pagato(self):
+        """Quanto paga il cliente: il totale meno lo sconto."""
+        return self.totale - self.sconto
+
+    def come_dizionario(self):
+        """La vendita come dizionario di testi, pronta per il file JSON."""
+        righe = []
+        for riga in self.righe:
+            righe.append({"titolo": riga.titolo, "prezzo": str(riga.prezzo)})
+        return {"righe": righe, "sconto": str(self.sconto), "pagato": str(self.pagato)}
+
+
+@dataclass
+class Cliente:
+    """Un cliente della libreria; chi ha la tessera ha diritto allo sconto."""
+
+    nome: str
+    telefono: str = ""
+    tessera: bool = False

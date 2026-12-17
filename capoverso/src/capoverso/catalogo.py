@@ -2,6 +2,11 @@
 import csv
 from decimal import Decimal, InvalidOperation
 
+from capoverso.modelli import Libro
+
+# Le colonne del file CSV del catalogo, nell'ordine in cui sono scritte
+CAMPI = ["isbn", "titolo", "autore", "editore", "anno", "genere", "prezzo", "copie"]
+
 
 def pulisci_isbn(testo):
     """Toglie trattini e spazi da un ISBN scritto a mano o letto dal lettore."""
@@ -26,14 +31,14 @@ def valida_isbn(isbn):
 def cerca_titolo(catalogo, parola):
     """Restituisce gli ISBN dei libri il cui titolo contiene la parola cercata."""
     trovati = []
-    for isbn, scheda in catalogo.items():
-        if parola.lower() in scheda["titolo"].lower():
+    for isbn, libro in catalogo.items():
+        if parola.lower() in libro.titolo.lower():
             trovati.append(isbn)
     return trovati
 
 
 def carica_catalogo(percorso):
-    """Legge il catalogo da un file CSV e restituisce un dizionario ISBN -> scheda."""
+    """Legge il catalogo da un file CSV e restituisce un dizionario ISBN -> Libro."""
     catalogo = {}
     numero_riga = 1                          # la riga 1 è l'intestazione
     with open(percorso, encoding="utf-8", newline="") as file:
@@ -45,27 +50,35 @@ def carica_catalogo(percorso):
             try:
                 prezzo = Decimal(dati["prezzo"])
                 copie = int(dati["copie"])
+                anno = int(dati["anno"])
             except (InvalidOperation, ValueError):
-                raise ValueError(f"riga {numero_riga}: prezzo o copie non validi")
-            catalogo[isbn] = {
-                "titolo": dati["titolo"],
-                "autore": dati["autore"],
-                "prezzo": prezzo,
-                "copie": copie,
-            }
+                raise ValueError(f"riga {numero_riga}: prezzo, copie o anno non validi")
+            catalogo[isbn] = Libro(
+                isbn=isbn,
+                titolo=dati["titolo"],
+                autore=dati["autore"],
+                editore=dati["editore"],
+                anno=anno,
+                genere=dati["genere"],
+                prezzo=prezzo,
+                copie=copie,
+            )
     return catalogo
 
 
 def salva_catalogo(catalogo, percorso):
     """Riscrive il file CSV del catalogo, con le copie aggiornate."""
     with open(percorso, "w", encoding="utf-8", newline="") as file:
-        scrittore = csv.DictWriter(file, fieldnames=["isbn", "titolo", "autore", "prezzo", "copie"])
+        scrittore = csv.DictWriter(file, fieldnames=CAMPI)
         scrittore.writeheader()
-        for isbn, scheda in catalogo.items():
+        for libro in catalogo.values():
             scrittore.writerow({
-                "isbn": isbn,
-                "titolo": scheda["titolo"],
-                "autore": scheda["autore"],
-                "prezzo": scheda["prezzo"],
-                "copie": scheda["copie"],
+                "isbn": libro.isbn,
+                "titolo": libro.titolo,
+                "autore": libro.autore,
+                "editore": libro.editore,
+                "anno": libro.anno,
+                "genere": libro.genere,
+                "prezzo": libro.prezzo,
+                "copie": libro.copie,
             })

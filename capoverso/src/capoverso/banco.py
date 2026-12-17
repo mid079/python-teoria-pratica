@@ -1,5 +1,5 @@
 """Il banco di Capoverso: la cassa, lo scontrino e il menu."""
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
 from pathlib import Path
 
 from capoverso.archivio import carica_vendite, salva_vendite
@@ -10,25 +10,12 @@ from capoverso.catalogo import (
     salva_catalogo,
     valida_isbn,
 )
+from capoverso.modelli import Vendita, calcola_sconto
 
 # I file dei dati stanno nella cartella dati, accanto ai moduli del pacchetto
 CARTELLA_DATI = Path(__file__).parent / "dati"
 FILE_CATALOGO = CARTELLA_DATI / "catalogo.csv"
 FILE_VENDITE = CARTELLA_DATI / "vendite.json"
-
-
-def totale_carrello(carrello):
-    """La somma dei prezzi di tutte le righe del carrello."""
-    totale = Decimal("0.00")
-    for titolo, prezzo in carrello:
-        totale += prezzo
-    return totale
-
-
-def calcola_sconto(totale, percentuale=Decimal("5")):
-    """Lo sconto in euro sul totale, arrotondato al centesimo come alla cassa."""
-    sconto = totale * percentuale / 100
-    return sconto.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 def euro(importo):
@@ -41,32 +28,22 @@ def riga(voce, importo):
     return f"{voce:<26}{euro(importo):>8}"
 
 
-def stampa_scontrino(carrello, sconto):
+def stampa_scontrino(vendita):
     """Stampa le righe dei libri, poi il totale, lo sconto e l'importo da pagare."""
-    totale = totale_carrello(carrello)
     print("-" * 34)
-    for titolo, prezzo in carrello:
-        print(riga(titolo, prezzo))
+    for voce in vendita.righe:
+        print(riga(voce.titolo, voce.prezzo))
     print("-" * 34)
-    print(riga("Totale", totale))
-    if sconto > 0:
-        print(riga("Sconto tessera", -sconto))
-    print(riga("Da pagare", totale - sconto))
+    print(riga("Totale", vendita.totale))
+    if vendita.sconto > 0:
+        print(riga("Sconto tessera", -vendita.sconto))
+    print(riga("Da pagare", vendita.pagato))
     print("-" * 34)
-
-
-def registra_vendita(carrello, sconto):
-    """Trasforma una vendita in un dizionario pronto per il file JSON."""
-    righe = []
-    for titolo, prezzo in carrello:
-        righe.append({"titolo": titolo, "prezzo": str(prezzo)})
-    pagato = totale_carrello(carrello) - sconto
-    return {"righe": righe, "sconto": str(sconto), "pagato": str(pagato)}
 
 
 def nuova_vendita(catalogo):
-    """Gestisce una vendita alla cassa e restituisce il carrello e lo sconto."""
-    carrello = []
+    """Gestisce una vendita alla cassa e la restituisce."""
+    vendita = Vendita()
     print("Scrivi gli ISBN uno alla volta, poi fine per chiudere lo scontrino.")
     while True:
         testo = input("ISBN: ").strip()
@@ -82,23 +59,21 @@ def nuova_vendita(catalogo):
             print("Questo ISBN non è nel catalogo")
             continue
         libro = catalogo[isbn]
-        if libro["copie"] == 0:
-            print(f"{libro['titolo']}: esaurito")
+        if not libro.disponibile:
+            print(f"{libro.titolo}: esaurito")
             continue
-        libro["copie"] -= 1
-        carrello.append((libro["titolo"], libro["prezzo"]))
-        print(f"Aggiunto: {libro['titolo']}, {euro(libro['prezzo'])} euro")
+        libro.copie -= 1
+        vendita.aggiungi(libro)
+        print(f"Aggiunto: {libro.titolo}, {euro(libro.prezzo)} euro")
 
-    if len(carrello) == 0:
+    if len(vendita.righe) == 0:
         print("Carrello vuoto: nessuno scontrino")
-        return carrello, Decimal("0.00")
+        return vendita
     risposta = input("Il cliente ha la tessera? (s/n) ").strip().lower()
     if risposta in ("s", "si", "sì"):
-        sconto = calcola_sconto(totale_carrello(carrello))
-    else:
-        sconto = Decimal("0.00")
-    stampa_scontrino(carrello, sconto)
-    return carrello, sconto
+        vendita.sconto = calcola_sconto(vendita.totale)
+    stampa_scontrino(vendita)
+    return vendita
 
 
 def stampa_menu():
@@ -130,9 +105,9 @@ def main():
         stampa_menu()
         scelta = input("Scelta: ").strip()
         if scelta == "1":
-            carrello, sconto = nuova_vendita(catalogo)
-            if len(carrello) > 0:
-                vendite.append(registra_vendita(carrello, sconto))
+            vendita = nuova_vendita(catalogo)
+            if len(vendita.righe) > 0:
+                vendite.append(vendita.come_dizionario())
                 salva_vendite(vendite, FILE_VENDITE)
                 salva_catalogo(catalogo, FILE_CATALOGO)
         elif scelta == "2":
@@ -141,16 +116,16 @@ def main():
             if len(trovati) == 0:
                 print("Nessun titolo trovato")
             for isbn in trovati:
-                scheda = catalogo[isbn]
-                print(f"{isbn}  {scheda['titolo']} ({scheda['copie']} copie)")
+                libro = catalogo[isbn]
+                print(f"{isbn}  {libro}: {libro.copie} copie")
         elif scelta == "3":
-            for scheda in catalogo.values():
-                if scheda["copie"] == 0:
-                    print(f"- {scheda['titolo']} ({scheda['autore']})")
+            for libro in catalogo.values():
+                if not libro.disponibile:
+                    print(f"- {libro}")
         elif scelta == "4":
             incasso = Decimal("0.00")
-            for vendita in vendite:
-                incasso += Decimal(vendita["pagato"])
+            for registrata in vendite:
+                incasso += Decimal(registrata["pagato"])
             print(f"Vendite: {len(vendite)}, incasso: {euro(incasso)} euro")
         elif scelta == "0":
             print("Arrivederci")
