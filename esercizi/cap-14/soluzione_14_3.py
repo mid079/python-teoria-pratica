@@ -1,4 +1,4 @@
-# Esercizio 14.3: cambiare il prezzo di un libro
+# Soluzione 14.3: cambiare il prezzo di un libro
 from decimal import Decimal
 
 from capoverso.banco import euro

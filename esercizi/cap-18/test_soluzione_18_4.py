@@ -1,4 +1,4 @@
-# Esercizio 18.4: pandas e il Python puro del capitolo 11 danno lo stesso incasso mese per mese
+# Soluzione 18.4: pandas e il Python puro del capitolo 11 danno lo stesso incasso mese per mese
 from decimal import Decimal
 
 from capoverso.report import leggi_vendite, venduto_per_mese

@@ -1,4 +1,4 @@
-# Esercizio 17.4: i test del sito di prova, con TestClient
+# Soluzione 17.4: i test del sito di prova, con TestClient
 from fastapi.testclient import TestClient
 
 from soluzione_17_1 import app

@@ -1,4 +1,4 @@
-# Esercizio 17.3: uno scontrino scritto con un modello Jinja2
+# Soluzione 17.3: uno scontrino scritto con un modello Jinja2
 from jinja2 import Template
 
 modello = Template("""{% for riga in righe %}

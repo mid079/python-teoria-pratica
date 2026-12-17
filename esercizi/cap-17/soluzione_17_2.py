@@ -1,4 +1,4 @@
-# Esercizio 17.2: il prezzo con la tessera, calcolato dal sito
+# Soluzione 17.2: il prezzo con la tessera, calcolato dal sito
 from decimal import Decimal
 
 from fastapi import FastAPI

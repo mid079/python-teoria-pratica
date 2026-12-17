@@ -1,4 +1,4 @@
-# Esercizio 21.4: il test della pagina di stato, su un database di prova con un libro
+# Soluzione 21.4: il test della pagina di stato, su un database di prova con un libro
 from collections.abc import Iterator
 from pathlib import Path
 

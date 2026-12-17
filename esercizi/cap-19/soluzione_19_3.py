@@ -1,4 +1,4 @@
-# Esercizio 19.3: il file Excel con un foglio in più, i titoli
+# Soluzione 19.3: il file Excel con un foglio in più, i titoli
 from pathlib import Path
 
 import pandas as pd

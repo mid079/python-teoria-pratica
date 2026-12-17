@@ -1,4 +1,4 @@
-# Esercizio 19.4: il foglio dei titoli c'è, con un libro per riga, dal più venduto
+# Soluzione 19.4: il foglio dei titoli c'è, con un libro per riga, dal più venduto
 from pathlib import Path
 
 from openpyxl import load_workbook

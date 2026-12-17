@@ -1,4 +1,4 @@
-# Esercizio 14.2: i libri di un editore, dal più recente
+# Soluzione 14.2: i libri di un editore, dal più recente
 from sqlmodel import select
 
 from capoverso.modelli import Editore

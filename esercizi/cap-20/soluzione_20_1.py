@@ -1,4 +1,4 @@
-# Esercizio 20.1: il listino del catalogo, filtrato e ordinato dalla riga di comando
+# Soluzione 20.1: il listino del catalogo, filtrato e ordinato dalla riga di comando
 import argparse
 
 from capoverso.banco import FILE_CATALOGO, euro

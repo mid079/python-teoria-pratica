@@ -1,4 +1,4 @@
-# Esercizio 20.2: la settimana in corso, dal lunedì fino al giorno indicato
+# Soluzione 20.2: la settimana in corso, dal lunedì fino al giorno indicato
 from datetime import date, timedelta
 
 from capoverso.calendario import data_italiana

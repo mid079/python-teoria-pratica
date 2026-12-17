@@ -1,4 +1,4 @@
-# Esercizio 15.2: la data con il giorno della settimana
+# Soluzione 15.2: la data con il giorno della settimana
 from datetime import date
 
 from capoverso.calendario import GIORNI, data_italiana

@@ -1,4 +1,4 @@
-# Esercizio 13.2: l'incasso mese per mese, calcolato dal database
+# Soluzione 13.2: l'incasso mese per mese, calcolato dal database
 from prova import apri_database, euro
 
 connessione = apri_database()

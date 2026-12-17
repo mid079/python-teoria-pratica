@@ -1,4 +1,4 @@
-# Esercizio 17.1: il sito di prova con l'elenco di tutti i libri
+# Soluzione 17.1: il sito di prova con l'elenco di tutti i libri
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI()

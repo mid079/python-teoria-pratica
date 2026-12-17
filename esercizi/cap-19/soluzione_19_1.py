@@ -1,4 +1,4 @@
-# Esercizio 19.1: l'incasso di ogni editore, mese per mese, tre linee in un grafico
+# Soluzione 19.1: l'incasso di ogni editore, mese per mese, tre linee in un grafico
 import matplotlib.style
 from matplotlib.figure import Figure
 

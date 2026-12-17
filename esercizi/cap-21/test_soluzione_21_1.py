@@ -1,4 +1,4 @@
-# Esercizio 21.1: le variabili d'ambiente anche per i numeri con la virgola
+# Soluzione 21.1: le variabili d'ambiente anche per i numeri con la virgola
 from typing import Any
 
 from capoverso.configurazione import converti

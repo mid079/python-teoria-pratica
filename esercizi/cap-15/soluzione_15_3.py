@@ -1,4 +1,4 @@
-# Esercizio 15.3: tutti i giorni di un anno, con date e timedelta
+# Soluzione 15.3: tutti i giorni di un anno, con date e timedelta
 from datetime import date, timedelta
 
 giorno = date(2025, 1, 1)

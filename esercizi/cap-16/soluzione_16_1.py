@@ -1,4 +1,4 @@
-# Esercizio 16.1: le pagine di un'edizione, da Open Library
+# Soluzione 16.1: le pagine di un'edizione, da Open Library
 import httpx
 
 isbn = input("ISBN: ").strip()

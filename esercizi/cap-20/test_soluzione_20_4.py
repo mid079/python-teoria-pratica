@@ -1,4 +1,4 @@
-# Esercizio 20.4: il messaggio ha tre parti, e il grafico è un PNG vero
+# Soluzione 20.4: il messaggio ha tre parti, e il grafico è un PNG vero
 from soluzione_20_3 import email_con_grafico
 
 

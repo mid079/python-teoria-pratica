@@ -1,4 +1,4 @@
-# Esercizi 16.3 e 16.4: due casi delle schede, provati con risposte finte
+# Soluzioni 16.3 e 16.4: due casi delle schede, provati con risposte finte
 from pathlib import Path
 
 import httpx

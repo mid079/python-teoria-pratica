@@ -1,4 +1,4 @@
-# Esercizio 14.1: gli autori in ordine alfabetico, con i loro titoli
+# Soluzione 14.1: gli autori in ordine alfabetico, con i loro titoli
 from sqlmodel import select
 
 from capoverso.modelli import Autore

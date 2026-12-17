@@ -1,4 +1,4 @@
-# Esercizio 18.3: il valore delle copie in negozio, per editore
+# Soluzione 18.3: il valore delle copie in negozio, per editore
 import pandas as pd
 
 from capoverso.banco import euro

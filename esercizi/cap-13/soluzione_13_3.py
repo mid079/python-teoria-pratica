@@ -1,4 +1,4 @@
-# Esercizio 13.3: copie vendute e incasso per editore
+# Soluzione 13.3: copie vendute e incasso per editore
 from prova import apri_database, euro
 
 connessione = apri_database()

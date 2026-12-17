@@ -1,4 +1,4 @@
-# Esercizio 14.4: lo stato di una prenotazione sopravvive al commit
+# Soluzione 14.4: lo stato di una prenotazione sopravvive al commit
 from sqlmodel import Session
 
 from capoverso.database import crea_motore

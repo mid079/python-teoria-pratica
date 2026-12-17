@@ -1,4 +1,4 @@
-# Esercizio 13.1: i libri di un genere, dal più vecchio al più recente
+# Soluzione 13.1: i libri di un genere, dal più vecchio al più recente
 from prova import apri_database
 
 connessione = apri_database()

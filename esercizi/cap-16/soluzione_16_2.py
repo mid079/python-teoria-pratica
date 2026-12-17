@@ -1,4 +1,4 @@
-# Esercizio 16.2: i titoli di un autore, con la ricerca di Open Library
+# Soluzione 16.2: i titoli di un autore, con la ricerca di Open Library
 import httpx
 
 autore = input("Autore: ").strip()

@@ -1,4 +1,4 @@
-# Esercizio 21.2: l'indirizzo del database, deciso in un posto solo
+# Soluzione 21.2: l'indirizzo del database, deciso in un posto solo
 from pathlib import Path
 from typing import Any
 

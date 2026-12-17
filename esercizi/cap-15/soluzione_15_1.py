@@ -1,4 +1,4 @@
-# Esercizio 15.1: quanti giorni mancano a Natale
+# Soluzione 15.1: quanti giorni mancano a Natale
 from datetime import date
 
 

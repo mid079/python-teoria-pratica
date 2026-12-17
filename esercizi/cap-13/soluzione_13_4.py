@@ -1,4 +1,4 @@
-# Esercizio 13.4: il rifornimento dal distributore, tutto o niente
+# Soluzione 13.4: il rifornimento dal distributore, tutto o niente
 from capoverso.errori import LibroNonTrovato
 from prova import apri_database
 

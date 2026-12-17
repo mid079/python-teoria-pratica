@@ -1,4 +1,4 @@
-# Esercizio 20.3: il messaggio del report con un secondo allegato, il grafico dell'incasso
+# Soluzione 20.3: il messaggio del report con un secondo allegato, il grafico dell'incasso
 from email.message import EmailMessage
 from io import BytesIO
 

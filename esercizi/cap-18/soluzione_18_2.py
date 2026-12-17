@@ -1,4 +1,4 @@
-# Esercizio 18.2: le copie vendute per giorno della settimana
+# Soluzione 18.2: le copie vendute per giorno della settimana
 from capoverso.calendario import GIORNI
 from capoverso.report import leggi_vendite
 from prova import apri_motore

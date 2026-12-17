@@ -1,4 +1,4 @@
-# Esercizio 21.3: una pagina di stato, per chi controlla che il sito sia vivo
+# Soluzione 21.3: una pagina di stato, per chi controlla che il sito sia vivo
 from typing import Any
 
 from sqlmodel import func, select

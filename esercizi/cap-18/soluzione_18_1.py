@@ -1,4 +1,4 @@
-# Esercizio 18.1: il libro più venduto di ogni mese
+# Soluzione 18.1: il libro più venduto di ogni mese
 from capoverso.report import leggi_vendite
 from prova import apri_motore
 

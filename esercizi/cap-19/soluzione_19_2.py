@@ -1,4 +1,4 @@
-# Esercizio 19.2: le copie per giorno della settimana, in barre
+# Soluzione 19.2: le copie per giorno della settimana, in barre
 import matplotlib.style
 from matplotlib.figure import Figure
 
