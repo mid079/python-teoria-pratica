@@ -1,6 +1,9 @@
 """I modelli di Capoverso: i libri, le vendite e i clienti."""
 from dataclasses import dataclass, field
 from decimal import Decimal, ROUND_HALF_UP
+from enum import Enum
+
+from capoverso.errori import GiacenzaInsufficiente, TransizioneNonAmmessa
 
 SCONTO_TESSERA = Decimal("5")            # la percentuale di sconto della tessera
 
@@ -31,6 +34,12 @@ class Libro:
     def disponibile(self):
         """True se in negozio c'è almeno una copia."""
         return self.copie > 0
+
+    def vendi(self):
+        """Toglie una copia; se il libro è esaurito solleva GiacenzaInsufficiente."""
+        if not self.disponibile:
+            raise GiacenzaInsufficiente(f"{self.titolo}: esaurito")
+        self.copie -= 1
 
     @property
     def prezzo_tessera(self):
@@ -85,3 +94,50 @@ class Cliente:
     nome: str
     telefono: str = ""
     tessera: bool = False
+
+
+class StatoPrenotazione(Enum):
+    """Gli stati in cui può trovarsi una prenotazione."""
+
+    RICHIESTA = "richiesta"
+    ORDINATA = "ordinata"
+    ARRIVATA = "arrivata"
+    RITIRATA = "ritirata"
+    ANNULLATA = "annullata"
+
+
+# Per ogni stato, gli stati in cui una prenotazione può passare
+TRANSIZIONI = {
+    StatoPrenotazione.RICHIESTA: {StatoPrenotazione.ORDINATA, StatoPrenotazione.ANNULLATA},
+    StatoPrenotazione.ORDINATA: {StatoPrenotazione.ARRIVATA, StatoPrenotazione.ANNULLATA},
+    StatoPrenotazione.ARRIVATA: {StatoPrenotazione.RITIRATA, StatoPrenotazione.ANNULLATA},
+    StatoPrenotazione.RITIRATA: set(),
+    StatoPrenotazione.ANNULLATA: set(),
+}
+
+
+@dataclass
+class Prenotazione:
+    """Un libro messo da parte, o da ordinare, per un cliente."""
+
+    numero: int
+    isbn: str
+    titolo: str
+    cliente: Cliente
+    stato: StatoPrenotazione = StatoPrenotazione.RICHIESTA
+
+    def __str__(self):
+        return f"n. {self.numero}  {self.titolo} per {self.cliente.nome} ({self.stato.value})"
+
+    @property
+    def aperta(self):
+        """True finché la prenotazione non è ritirata o annullata."""
+        return len(TRANSIZIONI[self.stato]) > 0
+
+    def passa_a(self, nuovo_stato):
+        """Cambia stato, se la regola lo permette; altrimenti solleva TransizioneNonAmmessa."""
+        if nuovo_stato not in TRANSIZIONI[self.stato]:
+            raise TransizioneNonAmmessa(
+                f"una prenotazione {self.stato.value} non può diventare {nuovo_stato.value}"
+            )
+        self.stato = nuovo_stato

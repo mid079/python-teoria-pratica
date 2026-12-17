@@ -2,6 +2,7 @@
 import csv
 from decimal import Decimal, InvalidOperation
 
+from capoverso.errori import IsbnNonValido, LibroNonTrovato
 from capoverso.modelli import Libro
 
 # Le colonne del file CSV del catalogo, nell'ordine in cui sono scritte
@@ -28,18 +29,52 @@ def valida_isbn(isbn):
     return controllo == int(isbn[12])
 
 
-def cerca_titolo(catalogo, parola):
-    """Restituisce gli ISBN dei libri il cui titolo contiene la parola cercata."""
-    trovati = []
-    for isbn, libro in catalogo.items():
-        if parola.lower() in libro.titolo.lower():
-            trovati.append(isbn)
-    return trovati
+class Catalogo:
+    """L'insieme dei libri di Capoverso, cercati per ISBN o per titolo."""
+
+    def __init__(self, libri):
+        self.libri = {}                      # il catalogo è fatto di libri: ISBN -> Libro
+        for libro in libri:
+            self.libri[libro.isbn] = libro
+
+    def __len__(self):
+        return len(self.libri)
+
+    def __contains__(self, isbn):
+        return isbn in self.libri
+
+    def __iter__(self):
+        return iter(self.libri.values())
+
+    def libro(self, testo):
+        """Il libro con l'ISBN scritto in testo; solleva un'eccezione se non va."""
+        isbn = pulisci_isbn(testo)
+        if not valida_isbn(isbn):
+            raise IsbnNonValido(f"ISBN non valido: {testo}")
+        if isbn not in self.libri:
+            raise LibroNonTrovato(f"l'ISBN {isbn} non è nel catalogo")
+        return self.libri[isbn]
+
+    def cerca(self, parola):
+        """I libri il cui titolo contiene la parola cercata, senza badare alle maiuscole."""
+        trovati = []
+        for libro in self.libri.values():
+            if parola.lower() in libro.titolo.lower():
+                trovati.append(libro)
+        return trovati
+
+    def esauriti(self):
+        """I libri senza copie in negozio."""
+        esauriti = []
+        for libro in self.libri.values():
+            if not libro.disponibile:
+                esauriti.append(libro)
+        return esauriti
 
 
 def carica_catalogo(percorso):
-    """Legge il catalogo da un file CSV e restituisce un dizionario ISBN -> Libro."""
-    catalogo = {}
+    """Legge il catalogo da un file CSV e restituisce un oggetto Catalogo."""
+    libri = []
     numero_riga = 1                          # la riga 1 è l'intestazione
     with open(percorso, encoding="utf-8", newline="") as file:
         for dati in csv.DictReader(file):
@@ -53,7 +88,7 @@ def carica_catalogo(percorso):
                 anno = int(dati["anno"])
             except (InvalidOperation, ValueError):
                 raise ValueError(f"riga {numero_riga}: prezzo, copie o anno non validi")
-            catalogo[isbn] = Libro(
+            libri.append(Libro(
                 isbn=isbn,
                 titolo=dati["titolo"],
                 autore=dati["autore"],
@@ -62,8 +97,8 @@ def carica_catalogo(percorso):
                 genere=dati["genere"],
                 prezzo=prezzo,
                 copie=copie,
-            )
-    return catalogo
+            ))
+    return Catalogo(libri)
 
 
 def salva_catalogo(catalogo, percorso):
@@ -71,7 +106,7 @@ def salva_catalogo(catalogo, percorso):
     with open(percorso, "w", encoding="utf-8", newline="") as file:
         scrittore = csv.DictWriter(file, fieldnames=CAMPI)
         scrittore.writeheader()
-        for libro in catalogo.values():
+        for libro in catalogo:
             scrittore.writerow({
                 "isbn": libro.isbn,
                 "titolo": libro.titolo,

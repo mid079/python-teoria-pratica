@@ -1,21 +1,28 @@
-"""Il banco di Capoverso: la cassa, lo scontrino e il menu."""
+"""Il banco di Capoverso: la cassa, lo scontrino, le prenotazioni e il menu."""
 from decimal import Decimal
 from pathlib import Path
 
-from capoverso.archivio import carica_vendite, salva_vendite
-from capoverso.catalogo import (
-    carica_catalogo,
-    cerca_titolo,
-    pulisci_isbn,
-    salva_catalogo,
-    valida_isbn,
+from capoverso.archivio import (
+    carica_prenotazioni,
+    carica_vendite,
+    salva_prenotazioni,
+    salva_vendite,
 )
-from capoverso.modelli import Vendita, calcola_sconto
+from capoverso.catalogo import carica_catalogo, salva_catalogo
+from capoverso.errori import CapoversoErrore
+from capoverso.modelli import (
+    Cliente,
+    Prenotazione,
+    StatoPrenotazione,
+    Vendita,
+    calcola_sconto,
+)
 
 # I file dei dati stanno nella cartella dati, accanto ai moduli del pacchetto
 CARTELLA_DATI = Path(__file__).parent / "dati"
 FILE_CATALOGO = CARTELLA_DATI / "catalogo.csv"
 FILE_VENDITE = CARTELLA_DATI / "vendite.json"
+FILE_PRENOTAZIONI = CARTELLA_DATI / "prenotazioni.json"
 
 
 def euro(importo):
@@ -51,18 +58,12 @@ def nuova_vendita(catalogo):
             break
         if testo == "":
             continue
-        isbn = pulisci_isbn(testo)
-        if not valida_isbn(isbn):
-            print("ISBN non valido: controlla le cifre")
+        try:
+            libro = catalogo.libro(testo)
+            libro.vendi()
+        except CapoversoErrore as errore:
+            print(errore)
             continue
-        if isbn not in catalogo:
-            print("Questo ISBN non è nel catalogo")
-            continue
-        libro = catalogo[isbn]
-        if not libro.disponibile:
-            print(f"{libro.titolo}: esaurito")
-            continue
-        libro.copie -= 1
         vendita.aggiungi(libro)
         print(f"Aggiunto: {libro.titolo}, {euro(libro.prezzo)} euro")
 
@@ -76,13 +77,78 @@ def nuova_vendita(catalogo):
     return vendita
 
 
+def nuova_prenotazione(catalogo, prenotazioni):
+    """Registra la prenotazione di un libro; restituisce True se è andata a buon fine."""
+    testo = input("ISBN del libro: ").strip()
+    try:
+        libro = catalogo.libro(testo)
+    except CapoversoErrore as errore:
+        print(errore)
+        return False
+    nome = input("Nome del cliente: ").strip()
+    telefono = input("Telefono: ").strip()
+    numero = len(prenotazioni) + 1
+    prenotazione = Prenotazione(numero, libro.isbn, libro.titolo, Cliente(nome, telefono))
+    prenotazioni.append(prenotazione)
+    print(f"Prenotazione registrata: {prenotazione}")
+    return True
+
+
+def aggiorna_prenotazione(prenotazioni):
+    """Fa passare una prenotazione a un nuovo stato, scelto per nome."""
+    testo = input("Numero della prenotazione: ").strip()
+    if not testo.isdigit() or not 1 <= int(testo) <= len(prenotazioni):
+        print("Non c'è una prenotazione con questo numero")
+        return
+    prenotazione = prenotazioni[int(testo) - 1]
+    print(prenotazione)
+    nome_stato = input("Nuovo stato (ordinata, arrivata, ritirata, annullata): ").strip().lower()
+    try:
+        prenotazione.passa_a(StatoPrenotazione(nome_stato))
+    except ValueError:
+        print(f"Stato sconosciuto: {nome_stato}")
+        return
+    except CapoversoErrore as errore:
+        print(f"Impossibile: {errore}")
+        return
+    print(f"Aggiornata: {prenotazione}")
+
+
+def prepara_ordine(catalogo, prenotazioni):
+    """Elenca i libri da ordinare: gli esauriti e quelli prenotati, ancora da ordinare."""
+    da_ordinare = []
+    for libro in catalogo.esauriti():
+        da_ordinare.append(f"{libro.isbn}  {libro.titolo} (esaurito)")
+    richieste = []
+    for prenotazione in prenotazioni:
+        if prenotazione.stato == StatoPrenotazione.RICHIESTA:
+            richieste.append(prenotazione)
+            da_ordinare.append(f"{prenotazione.isbn}  {prenotazione.titolo} "
+                               f"(prenotato da {prenotazione.cliente.nome})")
+    if len(da_ordinare) == 0:
+        print("Niente da ordinare")
+        return
+    print("Ordine al distributore:")
+    for voce in da_ordinare:
+        print(f"- {voce}")
+    if len(richieste) > 0:
+        risposta = input("Segno le prenotazioni come ordinate? (s/n) ").strip().lower()
+        if risposta in ("s", "si", "sì"):
+            for prenotazione in richieste:
+                prenotazione.passa_a(StatoPrenotazione.ORDINATA)
+            print(f"Prenotazioni ordinate: {len(richieste)}")
+
+
 def stampa_menu():
     """Mostra le operazioni disponibili alla cassa."""
     print()
     print("1  Nuova vendita")
     print("2  Cerca un titolo")
-    print("3  Libri da riordinare")
+    print("3  Prepara l'ordine")
     print("4  Riepilogo delle vendite")
+    print("5  Nuova prenotazione")
+    print("6  Prenotazioni aperte")
+    print("7  Aggiorna una prenotazione")
     print("0  Esci")
 
 
@@ -91,6 +157,7 @@ def main():
     try:
         catalogo = carica_catalogo(FILE_CATALOGO)
         vendite = carica_vendite(FILE_VENDITE)
+        prenotazioni = carica_prenotazioni(FILE_PRENOTAZIONI)
     except FileNotFoundError:
         print(f"Non trovo il file del catalogo: {FILE_CATALOGO}")
         return
@@ -112,21 +179,33 @@ def main():
                 salva_catalogo(catalogo, FILE_CATALOGO)
         elif scelta == "2":
             parola = input("Parola del titolo: ").strip()
-            trovati = cerca_titolo(catalogo, parola)
+            trovati = catalogo.cerca(parola)
             if len(trovati) == 0:
                 print("Nessun titolo trovato")
-            for isbn in trovati:
-                libro = catalogo[isbn]
-                print(f"{isbn}  {libro}: {libro.copie} copie")
+            for libro in trovati:
+                print(f"{libro.isbn}  {libro}: {libro.copie} copie")
         elif scelta == "3":
-            for libro in catalogo.values():
-                if not libro.disponibile:
-                    print(f"- {libro}")
+            prepara_ordine(catalogo, prenotazioni)
+            salva_prenotazioni(prenotazioni, FILE_PRENOTAZIONI)
         elif scelta == "4":
             incasso = Decimal("0.00")
             for registrata in vendite:
                 incasso += Decimal(registrata["pagato"])
             print(f"Vendite: {len(vendite)}, incasso: {euro(incasso)} euro")
+        elif scelta == "5":
+            if nuova_prenotazione(catalogo, prenotazioni):
+                salva_prenotazioni(prenotazioni, FILE_PRENOTAZIONI)
+        elif scelta == "6":
+            aperte = 0
+            for prenotazione in prenotazioni:
+                if prenotazione.aperta:
+                    print(prenotazione)
+                    aperte += 1
+            if aperte == 0:
+                print("Nessuna prenotazione aperta")
+        elif scelta == "7":
+            aggiorna_prenotazione(prenotazioni)
+            salva_prenotazioni(prenotazioni, FILE_PRENOTAZIONI)
         elif scelta == "0":
             print("Arrivederci")
             break

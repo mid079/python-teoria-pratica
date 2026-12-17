@@ -28,3 +28,4 @@ config.local.toml
 .DS_Store
 Thumbs.db
 capoverso/src/capoverso/dati/vendite.json
+capoverso/src/capoverso/dati/prenotazioni.json
