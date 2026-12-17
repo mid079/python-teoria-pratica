@@ -3,6 +3,7 @@ copie = 3
 
 while copie > 0:
     print(f"Copie in negozio: {copie}. Ne vendo una.")
-    copie = copie - 1      # senza questa riga il ciclo non finirebbe mai
+    # senza questa riga il ciclo non finirebbe mai
+    copie = copie - 1
 
 print("Libro esaurito")

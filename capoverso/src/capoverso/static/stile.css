@@ -1,8 +1,24 @@
 /* stile.css: poche regole, per un sito leggibile */
-body { font-family: Georgia, serif; max-width: 40em; margin: 0 auto; padding: 1em; color: #222; }
-header { display: flex; justify-content: space-between; align-items: center;
-         border-bottom: 2px solid #222; padding-bottom: 0.5em; }
-.insegna { font-size: 1.6em; font-weight: bold; color: #222; text-decoration: none; }
+body {
+  font-family: Georgia, serif;
+  max-width: 40em;
+  margin: 0 auto;
+  padding: 1em;
+  color: #222;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #222;
+  padding-bottom: 0.5em;
+}
+.insegna {
+  font-size: 1.6em;
+  font-weight: bold;
+  color: #222;
+  text-decoration: none;
+}
 .catalogo li { margin: 0.4em 0; }
 .disponibile { color: #2a6b2a; }
 .esaurito { color: #8a3b12; }

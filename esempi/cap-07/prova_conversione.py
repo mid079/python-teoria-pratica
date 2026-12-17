@@ -1,4 +1,5 @@
-# try ed except: se la conversione fallisce, il programma rimedia invece di fermarsi
+# try ed except: se la conversione fallisce,
+# il programma rimedia invece di fermarsi
 for testo in ["3", "tre", "12"]:
     try:
         copie = int(testo)

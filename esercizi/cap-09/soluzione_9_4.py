@@ -13,6 +13,8 @@ class Libro:
         return f"{self.titolo}, di {' e '.join(self.autori)}"
 
 
-print(Libro("Il manuale del libraio", ["Anna Rossi", "Marco Bianchi"]))
+print(
+    Libro("Il manuale del libraio", ["Anna Rossi", "Marco Bianchi"])
+)
 print(Libro("Cuore", ["Edmondo De Amicis"]))
 print(Libro("Canti popolari"))

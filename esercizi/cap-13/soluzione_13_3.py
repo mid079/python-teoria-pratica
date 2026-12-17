@@ -3,7 +3,8 @@ from prova import apri_database, euro
 
 connessione = apri_database()
 cursore = connessione.execute("""
-    SELECT libri.editore, SUM(righe.copie), SUM(righe.prezzo * righe.copie) AS incasso
+    SELECT libri.editore, SUM(righe.copie),
+           SUM(righe.prezzo * righe.copie) AS incasso
     FROM righe
     JOIN libri ON righe.isbn = libri.isbn
     GROUP BY libri.editore

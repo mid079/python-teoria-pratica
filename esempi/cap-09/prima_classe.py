@@ -4,7 +4,7 @@ from decimal import Decimal
 
 class Libro:
     def __init__(self, titolo, autore, prezzo, copie):
-        self.titolo = titolo             # ogni libro ha i suoi attributi
+        self.titolo = titolo  # ogni libro ha i suoi attributi
         self.autore = autore
         self.prezzo = prezzo
         self.copie = copie

@@ -1,4 +1,5 @@
-# field(default_factory=list): ogni vendita ha la sua lista di righe, nuova
+# field(default_factory=list): ogni
+# vendita ha la sua lista di righe, nuova
 from dataclasses import dataclass, field
 from decimal import Decimal
 

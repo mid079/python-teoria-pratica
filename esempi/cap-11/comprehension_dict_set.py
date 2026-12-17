@@ -1,4 +1,5 @@
-# Comprehension di dizionari e di insiemi: la stessa idea, con le graffe
+# Comprehension di dizionari e di
+# insiemi: la stessa idea, con le graffe
 libri = [
     ("9788800000017", "I promessi sposi", "romanzo"),
     ("9788800000062", "Cuore", "ragazzi"),
@@ -6,8 +7,9 @@ libri = [
     ("9788800000048", "Le avventure di Pinocchio", "ragazzi"),
 ]
 
-titoli = {isbn: titolo for isbn, titolo, genere in libri}         # un dizionario
+# un dizionario
+titoli = {isbn: titolo for isbn, titolo, genere in libri}
 print(titoli["9788800000062"])
 
-generi = {genere for isbn, titolo, genere in libri}               # un insieme
+generi = {genere for isbn, titolo, genere in libri}  # un insieme
 print(sorted(generi))

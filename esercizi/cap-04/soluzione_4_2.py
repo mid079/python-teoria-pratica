@@ -3,13 +3,15 @@ from decimal import Decimal, ROUND_HALF_UP
 
 
 def calcola_sconto(totale, percentuale=Decimal("5")):
-    """Lo sconto in euro sul totale, arrotondato al centesimo come alla cassa."""
+    """Lo sconto in euro sul totale, arrotondato
+    al centesimo come alla cassa."""
     sconto = totale * percentuale / 100
     return sconto.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 def prezzo_scontato(prezzo, percentuale=Decimal("5")):
-    """Il prezzo meno lo sconto: una funzione che ne usa un'altra."""
+    """Il prezzo meno lo sconto: una
+    funzione che ne usa un'altra."""
     return prezzo - calcola_sconto(prezzo, percentuale)
 
 

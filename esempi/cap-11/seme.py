@@ -1,4 +1,5 @@
-# random con un seme: numeri casuali, ma sempre gli stessi a ogni esecuzione
+# random con un seme: numeri casuali, ma
+# sempre gli stessi a ogni esecuzione
 import random
 
 random.seed(2025)

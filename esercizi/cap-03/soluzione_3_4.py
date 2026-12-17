@@ -2,14 +2,17 @@
 carrello = []
 
 while True:
-    titolo = input("Titolo (togli per annullare l'ultimo, fine per chiudere): ")
+    titolo = input(
+        "Titolo (togli per annullare l'ultimo, fine per chiudere): "
+    )
     if titolo == "fine":
         break
     if titolo == "togli":
         if len(carrello) == 0:
             print("Il carrello è già vuoto")
         else:
-            tolto = carrello.pop()         # pop() toglie l'ultimo elemento e lo restituisce
+            # pop() toglie l'ultimo elemento e lo restituisce
+            tolto = carrello.pop()
             print(f"Tolto: {tolto}")
         continue
     if titolo == "":

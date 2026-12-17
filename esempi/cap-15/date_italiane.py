@@ -2,10 +2,23 @@
 from datetime import date
 
 natale = date(2026, 12, 25)
-print(natale.strftime("%d %B %Y"))                # il nome del mese dipende dal computer
+# il nome del mese dipende dal computer
+print(natale.strftime("%d %B %Y"))
 
-MESI = ("gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
-        "agosto", "settembre", "ottobre", "novembre", "dicembre")
+MESI = (
+    "gennaio",
+    "febbraio",
+    "marzo",
+    "aprile",
+    "maggio",
+    "giugno",
+    "luglio",
+    "agosto",
+    "settembre",
+    "ottobre",
+    "novembre",
+    "dicembre",
+)
 
 
 def data_italiana(giorno):

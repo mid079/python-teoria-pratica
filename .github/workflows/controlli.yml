@@ -1,4 +1,5 @@
-# I controlli di Capoverso: a ogni push e a ogni pull request, su Linux e su Windows
+# I controlli di Capoverso: a ogni push e a
+# ogni pull request, su Linux e su Windows
 name: Controlli
 
 on:
@@ -8,20 +9,23 @@ on:
 jobs:
   controlli:
     strategy:
-      fail-fast: false                     # se una combinazione fallisce, le altre finiscono
+      # se una combinazione fallisce, le altre finiscono
+      fail-fast: false
       matrix:
         sistema: [ubuntu-latest, windows-latest]
         python: ["3.14", "3.15"]
     runs-on: ${{ matrix.sistema }}
     defaults:
       run:
-        working-directory: capoverso       # il progetto sta in una sottocartella del repository
+        # il progetto sta in una sottocartella del repository
+        working-directory: capoverso
     steps:
       - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d    # v10.0.0
+      # v10.0.0
+      - uses: astral-sh/setup-uv@ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d
         with:
           python-version: ${{ matrix.python }}
-      - run: uv sync --locked              # le dipendenze esatte di uv.lock
+      - run: uv sync --locked  # le dipendenze esatte di uv.lock
       - run: uv run ruff check .
       - run: uv run mypy
       - run: uv run pytest

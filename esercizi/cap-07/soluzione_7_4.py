@@ -6,7 +6,7 @@ try:
     with open("vendite.json", encoding="utf-8") as file:
         vendite = json.load(file)
 except FileNotFoundError:
-    vendite = []                                 # nessun file: nessuna vendita
+    vendite = []  # nessun file: nessuna vendita
 
 libri = 0
 incasso = Decimal("0.00")

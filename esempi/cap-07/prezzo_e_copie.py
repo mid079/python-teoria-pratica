@@ -3,7 +3,8 @@ from decimal import Decimal, InvalidOperation
 
 righe = [
     {"titolo": "Cuore", "prezzo": "9.50", "copie": "4"},
-    {"titolo": "Myricae", "prezzo": "7,5O", "copie": "3"},     # una O al posto dello zero
+    # una O al posto dello zero
+    {"titolo": "Myricae", "prezzo": "7,5O", "copie": "3"},
     {"titolo": "Il piacere", "prezzo": "11.00", "copie": "due"},
 ]
 

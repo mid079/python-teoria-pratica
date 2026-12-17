@@ -1,4 +1,5 @@
-# fig_19_2.py: la figura 19.2, il grafico di primo_grafico.py con l'aspetto di partenza,
+# fig_19_2.py: la figura 19.2, il grafico di
+# primo_grafico.py con l'aspetto di partenza,
 # salvato a 300 punti per pollice e in scala di grigi per la stampa
 from io import BytesIO
 

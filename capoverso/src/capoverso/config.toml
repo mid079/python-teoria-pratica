@@ -1,29 +1,41 @@
 # La configurazione di Capoverso.
-# I segreti, come le password, non vanno qui: vanno in config.local.toml, che git ignora,
-# o nelle variabili d'ambiente CAPOVERSO_SEZIONE_CHIAVE, come CAPOVERSO_EMAIL_PASSWORD.
+# I segreti, come le password, non vanno qui:
+# vanno in config.local.toml, che git ignora,
+# o nelle variabili d'ambiente CAPOVERSO_SEZIONE_CHIAVE,
+# come CAPOVERSO_EMAIL_PASSWORD.
 
 [negozio]
 nome = "Capoverso"
-giorni_per_ritirare = 15        # dopo questi giorni una prenotazione arrivata si libera
+# dopo questi giorni una prenotazione arrivata si libera
+giorni_per_ritirare = 15
 
 [log]
-file = "log/capoverso.log"      # rispetto alla cartella del progetto; "-": sull'uscita degli errori
-livello = "INFO"                # DEBUG, INFO, WARNING, ERROR o CRITICAL
+# rispetto alla cartella del progetto; "-": sull'uscita degli errori
+file = "log/capoverso.log"
+livello = "INFO"  # DEBUG, INFO, WARNING, ERROR o CRITICAL
 
 [sito]
-ambiente = "sviluppo"           # sul server: "produzione", che nasconde le pagine /docs
-database = ""                   # vuoto: il database nel pacchetto; sul server, il percorso del file
+# sul server: "produzione", che nasconde le pagine /docs
+ambiente = "sviluppo"
+# vuoto: il database nel pacchetto; sul server, il percorso del file
+database = ""
 
 [openlibrary]
-# Open Library chiede a chi usa le sue API di presentarsi: nome del programma e un contatto.
-# Metti il tuo indirizzo email in config.local.toml, nella stessa sezione.
+# Open Library chiede a chi usa le sue API di
+# presentarsi: nome del programma e un contatto.
+# Metti il tuo indirizzo email in
+# config.local.toml, nella stessa sezione.
 user_agent = "Capoverso/0.1 (esempio del libro Python. Teoria e pratica della programmazione)"
 
 [email]
-# Il server di posta e gli indirizzi del report. Utente e password vanno in config.local.toml,
-# nella stessa sezione: senza utente, il report si spedisce senza accedere.
+# Il server di posta e gli indirizzi del report.
+# Utente e password vanno in config.local.toml,
+# nella stessa sezione: senza utente,
+# il report si spedisce senza accedere.
 server = "localhost"
-porta = 8025                    # il server di prova del capitolo 20; i server veri usano 587
-starttls = false                # true con i server veri, che vogliono la connessione cifrata
+# il server di prova del capitolo 20; i server veri usano 587
+porta = 8025
+# true con i server veri, che vogliono la connessione cifrata
+starttls = false
 mittente = "report@capoverso.example"
 destinatario = "libraia@capoverso.example"

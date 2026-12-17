@@ -5,7 +5,9 @@ quanti = int(input("Quanti libri? "))
 totale = Decimal("0")
 
 for numero in range(1, quanti + 1):
-    prezzo = Decimal(input(f"Prezzo del libro {numero}: ").replace(",", "."))
+    prezzo = Decimal(
+        input(f"Prezzo del libro {numero}: ").replace(",", ".")
+    )
     totale += prezzo
 
 print(f"Totale: {totale} euro")

@@ -9,7 +9,13 @@ app = FastAPI()
 
 
 @app.get("/prezzo-tessera")
-def prezzo_tessera(prezzo: Decimal):              # FastAPI converte il testo in Decimal
+# FastAPI converte il testo in Decimal
+def prezzo_tessera(prezzo: Decimal):
     sconto = calcola_sconto(prezzo)
-    # i prezzi viaggiano come testi, come nel file JSON del capitolo 7: così restano esatti
-    return {"prezzo": str(prezzo), "sconto": str(sconto), "da_pagare": str(prezzo - sconto)}
+    # i prezzi viaggiano come testi, come nel file
+    # JSON del capitolo 7: così restano esatti
+    return {
+        "prezzo": str(prezzo),
+        "sconto": str(sconto),
+        "da_pagare": str(prezzo - sconto),
+    }

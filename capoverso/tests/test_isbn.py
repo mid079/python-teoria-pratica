@@ -31,8 +31,8 @@ def test_isbn_non_validi(isbn: str) -> None:
     "9788800000017",
     "9788800000024",
     "9788800000086",
-    "9780000000002",        # la cifra di controllo vale 2
-    "9788800000000",        # un caso in cui la cifra di controllo vale 0
+    "9780000000002",  # la cifra di controllo vale 2
+    "9788800000000",  # un caso in cui la cifra di controllo vale 0
 ])
 def test_isbn_validi(isbn: str) -> None:
     assert valida_isbn(isbn)

@@ -1,6 +1,8 @@
-# Soluzione 7.1: chiedere un numero di copie finché la risposta non è valida
+# Soluzione 7.1: chiedere un numero di
+# copie finché la risposta non è valida
 def chiedi_copie():
-    """Chiede quante copie sono arrivate; accetta solo numeri interi non negativi."""
+    """Chiede quante copie sono arrivate;
+    accetta solo numeri interi non negativi."""
     while True:
         testo = input("Copie arrivate: ").strip()
         try:

@@ -1,6 +1,8 @@
-# Due variabili con lo stesso nome, una fuori e una dentro la funzione
+# Due variabili con lo stesso nome,
+# una fuori e una dentro la funzione
 def prepara_saluto():
-    saluto = "Buone feste da Capoverso"    # questa vive solo dentro la funzione
+    # questa vive solo dentro la funzione
+    saluto = "Buone feste da Capoverso"
     print("Dentro:", saluto)
 
 

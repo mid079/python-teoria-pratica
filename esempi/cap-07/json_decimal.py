@@ -1,4 +1,5 @@
-# json non conosce i Decimal: vanno trasformati in testo prima di salvare
+# json non conosce i Decimal: vanno
+# trasformati in testo prima di salvare
 import json
 from decimal import Decimal
 
@@ -8,5 +9,6 @@ try:
 except TypeError as errore:
     print(f"Errore: {errore}")
 
-vendita["prezzo"] = str(vendita["prezzo"])     # il Decimal diventa il testo "9.50"
+# il Decimal diventa il testo "9.50"
+vendita["prezzo"] = str(vendita["prezzo"])
 print(json.dumps(vendita))

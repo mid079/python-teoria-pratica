@@ -9,18 +9,21 @@ LIBRI = {
 }
 
 
-@app.get("/")                                     # la funzione risponde a GET /
+@app.get("/")  # la funzione risponde a GET /
 def benvenuto():
     return {"messaggio": "Benvenuti da Capoverso"}
 
 
-@app.get("/libri/{isbn}")                         # {isbn} è una parte variabile dell'indirizzo
+# {isbn} è una parte variabile dell'indirizzo
+@app.get("/libri/{isbn}")
 def libro(isbn: str):
     if isbn not in LIBRI:
-        raise HTTPException(status_code=404, detail="Libro non trovato")
+        raise HTTPException(
+            status_code=404, detail="Libro non trovato"
+        )
     return {"isbn": isbn, "titolo": LIBRI[isbn]}
 
 
 @app.get("/somma")
-def somma(a: int, b: int):                        # parametri dopo il ?, convertiti in int
+def somma(a: int, b: int):  # parametri dopo il ?, convertiti in int
     return {"risultato": a + b}

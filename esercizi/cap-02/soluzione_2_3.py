@@ -14,5 +14,10 @@ while True:
 if scontrini == 0:
     print("Nessuno scontrino oggi")
 else:
-    media = (incasso / scontrini).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    print(f"Scontrini: {scontrini}, incasso: {incasso} euro, media: {media} euro")
+    media = (incasso / scontrini).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    print(
+        f"Scontrini: {scontrini}, incasso: "
+        f"{incasso} euro, media: {media} euro"
+    )

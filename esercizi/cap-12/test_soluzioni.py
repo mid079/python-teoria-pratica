@@ -1,5 +1,5 @@
-"""Soluzioni degli esercizi 12.1, 12.2 e 12.3: test da eseguire dalla cartella capoverso con
-uv run pytest ../esercizi/cap-12"""
+"""Soluzioni degli esercizi 12.1, 12.2 e 12.3: test da eseguire
+dalla cartella capoverso con uv run pytest ../esercizi/cap-12"""
 from decimal import Decimal
 
 import pytest
@@ -30,16 +30,32 @@ def test_vendita_vuota() -> None:
     vendita = Vendita()
     assert vendita.totale == Decimal("0.00")
     assert vendita.pagato == Decimal("0.00")
-    assert vendita.come_dizionario() == {"righe": [], "sconto": "0.00", "pagato": "0.00"}
+    assert vendita.come_dizionario() == {
+        "righe": [],
+        "sconto": "0.00",
+        "pagato": "0.00",
+    }
 
 
-# Soluzione 12.3: un ISBN con le lettere, e la famiglia delle eccezioni
+# Soluzione 12.3: un ISBN con le
+# lettere, e la famiglia delle eccezioni
 def test_isbn_con_lettere() -> None:
-    catalogo = Catalogo([
-        Libro("9788800000062", "Cuore", "Edmondo De Amicis", "Il Ponte", 2022, "ragazzi",
-              Decimal("9.50"), 4),
-    ])
+    catalogo = Catalogo(
+        [
+            Libro(
+                "9788800000062",
+                "Cuore",
+                "Edmondo De Amicis",
+                "Il Ponte",
+                2022,
+                "ragazzi",
+                Decimal("9.50"),
+                4,
+            ),
+        ]
+    )
     with pytest.raises(IsbnNonValido):
         catalogo.libro("97888000000AB")
-    with pytest.raises(CapoversoErrore):        # anche l'antenato la raccoglie
+    # anche l'antenato la raccoglie
+    with pytest.raises(CapoversoErrore):
         catalogo.libro("97888000000AB")

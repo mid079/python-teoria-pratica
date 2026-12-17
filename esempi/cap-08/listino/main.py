@@ -1,4 +1,5 @@
-# Un pacchetto esterno: tabulate stampa una lista di righe come una tabella
+# Un pacchetto esterno: tabulate stampa
+# una lista di righe come una tabella
 from tabulate import tabulate
 
 libri = [
@@ -9,7 +10,13 @@ libri = [
 
 
 def main():
-    print(tabulate(libri, headers=["Titolo", "Autore", "Prezzo"], floatfmt=".2f"))
+    print(
+        tabulate(
+            libri,
+            headers=["Titolo", "Autore", "Prezzo"],
+            floatfmt=".2f",
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -3,7 +3,8 @@ from decimal import Decimal
 
 
 def prezzo_stampato(testo):
-    print(Decimal(testo.replace(",", ".")))   # lo stampa, ma non lo restituisce
+    # lo stampa, ma non lo restituisce
+    print(Decimal(testo.replace(",", ".")))
 
 
 risultato = prezzo_stampato("16,90")

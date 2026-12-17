@@ -8,7 +8,8 @@ from prova import apri_sessione
 
 
 def cambia_prezzo(sessione, isbn, nuovo_prezzo):
-    """Cambia il prezzo del libro e lo salva; restituisce il prezzo di prima."""
+    """Cambia il prezzo del libro e lo salva;
+    restituisce il prezzo di prima."""
     libro = Catalogo(sessione).libro(isbn)
     vecchio = libro.prezzo
     libro.prezzo_centesimi = in_centesimi(nuovo_prezzo)

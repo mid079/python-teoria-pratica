@@ -4,6 +4,9 @@ from capoverso.report import leggi_vendite
 from prova import apri_motore
 
 vendite = leggi_vendite(apri_motore())
-per_giorno = vendite.groupby(vendite["data"].dt.day_of_week)["copie"].sum()   # 0 è lunedì
+# 0 è lunedì
+per_giorno = vendite.groupby(vendite["data"].dt.day_of_week)[
+    "copie"
+].sum()
 for numero, copie in per_giorno.items():
     print(f"{GIORNI[numero]:<10}{copie:>5}")

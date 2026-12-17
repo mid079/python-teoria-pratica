@@ -1,4 +1,5 @@
-# Composizione: un catalogo è un oggetto fatto di altri oggetti, i libri
+# Composizione: un catalogo è un oggetto
+# fatto di altri oggetti, i libri
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -28,9 +29,15 @@ class Catalogo:
 
 
 catalogo = Catalogo()
-catalogo.aggiungi(Libro("9788800000017", "I promessi sposi", Decimal("12.50"), 3))
-catalogo.aggiungi(Libro("9788800000062", "Cuore", Decimal("9.50"), 4))
-catalogo.aggiungi(Libro("9788800000086", "Myricae", Decimal("7.50"), 3))
+catalogo.aggiungi(
+    Libro("9788800000017", "I promessi sposi", Decimal("12.50"), 3)
+)
+catalogo.aggiungi(
+    Libro("9788800000062", "Cuore", Decimal("9.50"), 4)
+)
+catalogo.aggiungi(
+    Libro("9788800000086", "Myricae", Decimal("7.50"), 3)
+)
 
 for libro in catalogo.cerca("cuore"):
     print(libro)

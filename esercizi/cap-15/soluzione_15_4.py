@@ -1,4 +1,5 @@
-# Soluzione 15.4: il livello del registro scelto dalla configurazione
+# Soluzione 15.4: il livello del
+# registro scelto dalla configurazione
 import logging
 import tomllib
 from pathlib import Path

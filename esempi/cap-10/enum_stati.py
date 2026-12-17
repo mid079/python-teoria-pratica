@@ -1,4 +1,5 @@
-# Enum: un insieme chiuso di valori con un nome, al posto delle stringhe sparse
+# Enum: un insieme chiuso di valori con
+# un nome, al posto delle stringhe sparse
 from enum import Enum
 
 

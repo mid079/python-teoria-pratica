@@ -1,4 +1,5 @@
-"""Le eccezioni di Capoverso: una famiglia, con un antenato comune."""
+"""Le eccezioni di Capoverso: una
+famiglia, con un antenato comune."""
 
 
 class CapoversoErrore(Exception):
@@ -6,7 +7,8 @@ class CapoversoErrore(Exception):
 
 
 class IsbnNonValido(CapoversoErrore):
-    """Un ISBN battuto male: le cifre o la cifra di controllo non tornano."""
+    """Un ISBN battuto male: le cifre o
+    la cifra di controllo non tornano."""
 
 
 class LibroNonTrovato(CapoversoErrore):

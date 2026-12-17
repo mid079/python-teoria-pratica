@@ -9,7 +9,10 @@ client = TestClient(app)
 def test_libro_che_ce() -> None:
     risposta = client.get("/libri/9788800000062")
     assert risposta.status_code == 200
-    assert risposta.json() == {"isbn": "9788800000062", "titolo": "Cuore"}
+    assert risposta.json() == {
+        "isbn": "9788800000062",
+        "titolo": "Cuore",
+    }
 
 
 def test_libro_che_non_ce() -> None:

@@ -7,9 +7,9 @@ numero_libri = 0
 while True:                          # ripeti per sempre...
     testo = input("Prezzo (fine per chiudere): ")
     if testo == "fine":
-        break                        # ...finché break non interrompe il ciclo
+        break  # ...finché break non interrompe il ciclo
     if testo == "":
-        continue                     # Invio a vuoto: torna subito alla domanda
+        continue  # Invio a vuoto: torna subito alla domanda
     prezzo = Decimal(testo.replace(",", "."))
     if prezzo <= 0:
         print("Il prezzo deve essere maggiore di zero")

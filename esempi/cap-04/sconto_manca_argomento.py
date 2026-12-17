@@ -1,4 +1,5 @@
-# Chiamare una funzione dimenticando un argomento: un errore previsto
+# Chiamare una funzione dimenticando
+# un argomento: un errore previsto
 from decimal import Decimal, ROUND_HALF_UP
 
 

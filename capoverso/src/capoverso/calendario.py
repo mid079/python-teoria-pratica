@@ -1,16 +1,38 @@
-"""Il calendario di Capoverso: il giorno di oggi a Roma e le date scritte in italiano."""
+"""Il calendario di Capoverso: il giorno di
+oggi a Roma e le date scritte in italiano."""
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-FUSO_ORARIO = ZoneInfo("Europe/Rome")     # il fuso orario del negozio
+FUSO_ORARIO = ZoneInfo("Europe/Rome")  # il fuso orario del negozio
 
-MESI = ("gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
-        "agosto", "settembre", "ottobre", "novembre", "dicembre")
-GIORNI = ("lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica")
+MESI = (
+    "gennaio",
+    "febbraio",
+    "marzo",
+    "aprile",
+    "maggio",
+    "giugno",
+    "luglio",
+    "agosto",
+    "settembre",
+    "ottobre",
+    "novembre",
+    "dicembre",
+)
+GIORNI = (
+    "lunedì",
+    "martedì",
+    "mercoledì",
+    "giovedì",
+    "venerdì",
+    "sabato",
+    "domenica",
+)
 
 
 def oggi() -> date:
-    """La data di oggi in negozio, qualunque sia il fuso orario del computer."""
+    """La data di oggi in negozio, qualunque
+    sia il fuso orario del computer."""
     return datetime.now(FUSO_ORARIO).date()
 
 

@@ -11,9 +11,16 @@ class Libro(SQLModel, table=True):
     copie: int = 0
 
 
-motore = create_engine("sqlite://")               # il motore: qui un database in memoria
-SQLModel.metadata.create_all(motore)              # crea le tabelle di tutti i modelli
+# il motore: qui un database in memoria
+motore = create_engine("sqlite://")
+# crea le tabelle di tutti i modelli
+SQLModel.metadata.create_all(motore)
 
-libro = Libro(isbn="9788800000017", titolo="I promessi sposi", prezzo_centesimi=1250, copie=3)
+libro = Libro(
+    isbn="9788800000017",
+    titolo="I promessi sposi",
+    prezzo_centesimi=1250,
+    copie=3,
+)
 print(libro.titolo, libro.copie)
 print(libro)

@@ -6,11 +6,16 @@ tessera = input("Il cliente ha la tessera? (s/n) ")
 
 if tessera == "s":
     # 5% di sconto, arrotondato al centesimo
-    sconto = (totale * Decimal("0.05")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    sconto = (totale * Decimal("0.05")).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
     totale = totale - sconto
     print(f"Sconto tessera: {sconto} euro")
 elif totale >= 50:
-    print("Il cliente non ha la tessera: con questa spesa conviene proporgliela")
+    print(
+        "Il cliente non ha la tessera: con "
+        "questa spesa conviene proporgliela"
+    )
 else:
     print("Nessuno sconto")
 

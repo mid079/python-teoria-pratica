@@ -1,4 +1,5 @@
-# __repr__ e __str__: come l'oggetto si presenta a chi programma e a chi usa il programma
+# __repr__ e __str__: come l'oggetto si presenta
+# a chi programma e a chi usa il programma
 from decimal import Decimal
 
 
@@ -10,7 +11,10 @@ class Libro:
         self.copie = copie
 
     def __repr__(self):
-        return f"Libro({self.titolo!r}, {self.autore!r}, {self.prezzo!r}, {self.copie!r})"
+        return (
+            f"Libro({self.titolo!r}, {self.autore!r}, "
+            f"{self.prezzo!r}, {self.copie!r})"
+        )
 
     def __str__(self):
         return f"{self.titolo}, {self.autore}"

@@ -1,13 +1,16 @@
-# Soluzione 21.1: le variabili d'ambiente anche per i numeri con la virgola
+# Soluzione 21.1: le variabili d'ambiente
+# anche per i numeri con la virgola
 from typing import Any
 
 from capoverso.configurazione import converti
 
 
 def converti_tutto(testo: str, attuale: Any) -> Any:
-    """Come converti(), ma un valore con la virgola resta un numero con la virgola."""
+    """Come converti(), ma un valore con la
+    virgola resta un numero con la virgola."""
     if isinstance(attuale, float):
-        return float(testo.replace(",", "."))          # accetta anche la virgola italiana
+        # accetta anche la virgola italiana
+        return float(testo.replace(",", "."))
     return converti(testo, attuale)
 
 

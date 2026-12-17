@@ -11,11 +11,16 @@ LIBRI = {
 
 @app.get("/libri")
 def tutti_i_libri():
-    return [{"isbn": isbn, "titolo": titolo} for isbn, titolo in LIBRI.items()]
+    return [
+        {"isbn": isbn, "titolo": titolo}
+        for isbn, titolo in LIBRI.items()
+    ]
 
 
 @app.get("/libri/{isbn}")
 def libro(isbn: str):
     if isbn not in LIBRI:
-        raise HTTPException(status_code=404, detail="Libro non trovato")
+        raise HTTPException(
+            status_code=404, detail="Libro non trovato"
+        )
     return {"isbn": isbn, "titolo": LIBRI[isbn]}

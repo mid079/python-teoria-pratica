@@ -1,4 +1,5 @@
-# Stampare un oggetto: senza istruzioni, Python mostra solo la classe e un indirizzo
+# Stampare un oggetto: senza istruzioni,
+# Python mostra solo la classe e un indirizzo
 from decimal import Decimal
 
 

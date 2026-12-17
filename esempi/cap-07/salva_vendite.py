@@ -4,9 +4,19 @@ from decimal import Decimal
 from pathlib import Path
 
 vendite = [
-    {"righe": [{"titolo": "Cuore", "prezzo": "9.50"}], "sconto": "0.00", "pagato": "9.50"},
-    {"righe": [{"titolo": "Myricae", "prezzo": "7.50"},
-               {"titolo": "Il piacere", "prezzo": "11.00"}], "sconto": "0.93", "pagato": "17.57"},
+    {
+        "righe": [{"titolo": "Cuore", "prezzo": "9.50"}],
+        "sconto": "0.00",
+        "pagato": "9.50",
+    },
+    {
+        "righe": [
+            {"titolo": "Myricae", "prezzo": "7.50"},
+            {"titolo": "Il piacere", "prezzo": "11.00"},
+        ],
+        "sconto": "0.93",
+        "pagato": "17.57",
+    },
 ]
 
 percorso = Path("vendite.json")
@@ -18,5 +28,6 @@ with open(percorso, encoding="utf-8") as file:
 
 incasso = Decimal("0.00")
 for vendita in rilette:
-    incasso += Decimal(vendita["pagato"])       # dal testo di nuovo al Decimal
+    # dal testo di nuovo al Decimal
+    incasso += Decimal(vendita["pagato"])
 print(f"Vendite: {len(rilette)}, incasso: {incasso} euro")

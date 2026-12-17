@@ -9,6 +9,7 @@ while testo != "fine":
     prezzo = Decimal(testo.replace(",", "."))
     totale = totale + prezzo
     numero_libri = numero_libri + 1
-    testo = input("Prezzo (fine per chiudere): ")   # la domanda si ripete
+    # la domanda si ripete
+    testo = input("Prezzo (fine per chiudere): ")
 
 print(f"{numero_libri} libri, totale {totale} euro")

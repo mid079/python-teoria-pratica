@@ -1,9 +1,11 @@
-# except ... as errore: chi chiama la funzione raccoglie l'eccezione e ne legge il messaggio
+# except ... as errore: chi chiama la funzione
+# raccoglie l'eccezione e ne legge il messaggio
 from decimal import Decimal
 
 
 def prezzo_da_testo(testo):
-    """Trasforma un prezzo scritto a mano in un Decimal; rifiuta i prezzi negativi."""
+    """Trasforma un prezzo scritto a mano in
+    un Decimal; rifiuta i prezzi negativi."""
     prezzo = Decimal(testo.replace(",", "."))
     if prezzo < 0:
         raise ValueError(f"prezzo negativo: {testo}")

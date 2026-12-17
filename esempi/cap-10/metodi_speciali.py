@@ -1,4 +1,5 @@
-# I metodi speciali: len(), in e for funzionano anche con le nostre classi
+# I metodi speciali: len(), in e for
+# funzionano anche con le nostre classi
 from dataclasses import dataclass
 from decimal import Decimal
 

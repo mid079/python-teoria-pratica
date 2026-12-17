@@ -2,7 +2,8 @@
 copie = int(input("Copie in negozio: "))
 
 if copie < 0:
-    print("Valore non valido")          # il controllo dei casi impossibili va per primo
+    # il controllo dei casi impossibili va per primo
+    print("Valore non valido")
 elif copie == 0:
     print("Esaurito")
 elif copie <= 2:

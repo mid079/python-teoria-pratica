@@ -1,4 +1,5 @@
-# @property: un metodo che si legge come un attributo, senza parentesi
+# @property: un metodo che si legge
+# come un attributo, senza parentesi
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -15,8 +16,11 @@ class Libro:
 
     @property
     def prezzo_tessera(self):
-        """Il prezzo con il 5% di sconto, arrotondato al centesimo."""
-        sconto = (self.prezzo * 5 / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        """Il prezzo con il 5% di sconto,
+        arrotondato al centesimo."""
+        sconto = (self.prezzo * 5 / 100).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
         return self.prezzo - sconto
 
 

@@ -13,11 +13,25 @@ motore = create_engine("sqlite://")
 SQLModel.metadata.create_all(motore)
 
 with Session(motore) as sessione:
-    sessione.add(Libro(isbn="9788800000017", titolo="I promessi sposi",
-                       prezzo_centesimi=1250, copie=3))
-    sessione.add(Libro(isbn="9788800000062", titolo="Cuore", prezzo_centesimi=950, copie=4))
-    sessione.commit()                             # i due INSERT, in una transazione
+    sessione.add(
+        Libro(
+            isbn="9788800000017",
+            titolo="I promessi sposi",
+            prezzo_centesimi=1250,
+            copie=3,
+        )
+    )
+    sessione.add(
+        Libro(
+            isbn="9788800000062",
+            titolo="Cuore",
+            prezzo_centesimi=950,
+            copie=4,
+        )
+    )
+    sessione.commit()  # i due INSERT, in una transazione
 
-    libro = sessione.get(Libro, "9788800000062")  # cerca per chiave primaria
+    # cerca per chiave primaria
+    libro = sessione.get(Libro, "9788800000062")
     print(libro.titolo, libro.copie)
     print(sessione.get(Libro, "9788800000000"))

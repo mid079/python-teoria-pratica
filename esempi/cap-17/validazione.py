@@ -1,4 +1,5 @@
-# validazione.py: i dati in arrivo, descritti da un modello e controllati da FastAPI
+# validazione.py: i dati in arrivo, descritti
+# da un modello e controllati da FastAPI
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -15,4 +16,7 @@ class Richiesta(BaseModel):
 
 @app.post("/prenotazioni")
 def prenota(richiesta: Richiesta):
-    return {"ricevuta": f"{richiesta.copie} copia di {richiesta.isbn} per {richiesta.nome}"}
+    return {
+        "ricevuta": f"{richiesta.copie} copia di "
+                    f"{richiesta.isbn} per {richiesta.nome}"
+    }

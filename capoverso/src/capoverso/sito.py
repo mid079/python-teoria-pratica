@@ -1,4 +1,5 @@
-"""Il sito di Capoverso: le API in JSON e le pagine HTML per i clienti."""
+"""Il sito di Capoverso: le API in JSON
+e le pagine HTML per i clienti."""
 import logging
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
@@ -16,7 +17,10 @@ from sqlmodel import Session, SQLModel
 
 from capoverso.banco import FILE_DATABASE
 from capoverso.catalogo import Catalogo
-from capoverso.configurazione import carica_configurazione, configura_log
+from capoverso.configurazione import (
+    carica_configurazione,
+    configura_log,
+)
 from capoverso.database import crea_motore
 from capoverso.errori import CapoversoErrore
 from capoverso.modelli import Cliente, Libro, Prenotazione
@@ -29,36 +33,49 @@ IN_PRODUZIONE = configurazione["sito"]["ambiente"] == "produzione"
 
 @asynccontextmanager
 async def ciclo_di_vita(app: FastAPI) -> AsyncIterator[None]:
-    """Quello che il sito fa all'avvio, prima della prima richiesta: qui, preparare il registro."""
+    """Quello che il sito fa all'avvio, prima della
+    prima richiesta: qui, preparare il registro."""
     configura_log(configurazione)
-    log.info("Sito avviato, ambiente: %s", configurazione["sito"]["ambiente"])
-    yield                                        # da qui il sito serve le richieste, fino allo stop
+    log.info(
+        "Sito avviato, ambiente: %s",
+        configurazione["sito"]["ambiente"],
+    )
+    yield  # da qui il sito serve le richieste, fino allo stop
 
 
 app = FastAPI(
     title="Capoverso",
     description="Il catalogo della libreria Capoverso",
     lifespan=ciclo_di_vita,
-    docs_url=None if IN_PRODUZIONE else "/docs",              # in produzione, niente pagine
-    redoc_url=None if IN_PRODUZIONE else "/redoc",            # che descrivono le API a tutti
+    # in produzione, niente pagine
+    docs_url=None if IN_PRODUZIONE else "/docs",
+    # che descrivono le API a tutti
+    redoc_url=None if IN_PRODUZIONE else "/redoc",
     openapi_url=None if IN_PRODUZIONE else "/openapi.json",
 )
-app.mount("/static", StaticFiles(directory=CARTELLA / "static"), name="static")
+app.mount(
+    "/static",
+    StaticFiles(directory=CARTELLA / "static"),
+    name="static",
+)
 pagine = Jinja2Templates(directory=CARTELLA / "templates")
-pagine.env.trim_blocks = True                    # niente righe vuote al posto dei {% ... %}
+# niente righe vuote al posto dei {% ... %}
+pagine.env.trim_blocks = True
 pagine.env.lstrip_blocks = True
 
 
 # --- La sessione del database, una per ogni richiesta ---
 
-@cache                                           # il motore si crea una volta sola
+@cache  # il motore si crea una volta sola
 def motore() -> Engine:
-    percorso = configurazione["sito"]["database"] or FILE_DATABASE   # vuoto: quello del pacchetto
+    # vuoto: quello del pacchetto
+    percorso = configurazione["sito"]["database"] or FILE_DATABASE
     return crea_motore(f"sqlite:///{percorso}")
 
 
 def apri_sessione() -> Iterator[Session]:
-    """Una sessione nuova per ogni richiesta, chiusa quando la risposta è partita."""
+    """Una sessione nuova per ogni richiesta,
+    chiusa quando la risposta è partita."""
     with Session(motore()) as nuova:
         yield nuova
 
@@ -66,10 +83,12 @@ def apri_sessione() -> Iterator[Session]:
 SessioneDb = Annotated[Session, Depends(apri_sessione)]
 
 
-# --- I modelli dell'API: quello che i clienti vedono di un libro ---
+# --- I modelli dell'API: quello che
+# i clienti vedono di un libro ---
 
 class LibroPubblico(SQLModel):
-    """Un libro come lo vede chi consulta il catalogo: senza dati interni."""
+    """Un libro come lo vede chi consulta
+    il catalogo: senza dati interni."""
 
     isbn: str
     titolo: str
@@ -112,15 +131,25 @@ def trova(catalogo: Catalogo, isbn: str) -> Libro:
     try:
         return catalogo.libro(isbn)
     except CapoversoErrore as errore:
-        raise HTTPException(status_code=404, detail=str(errore)) from errore
+        raise HTTPException(
+            status_code=404, detail=str(errore)
+        ) from errore
 
 
-def prenota(sessione: SessioneDb, libro: Libro, nome: str, telefono: str) -> Prenotazione:
+def prenota(
+    sessione: SessioneDb, libro: Libro, nome: str, telefono: str
+) -> Prenotazione:
     """Registra la prenotazione di un libro per un cliente nuovo."""
-    prenotazione = Prenotazione(libro=libro, cliente=Cliente(nome=nome, telefono=telefono))
+    prenotazione = Prenotazione(
+        libro=libro, cliente=Cliente(nome=nome, telefono=telefono)
+    )
     sessione.add(prenotazione)
     sessione.commit()
-    log.info("Prenotazione n. %s dal sito: %s", prenotazione.numero, libro.isbn)
+    log.info(
+        "Prenotazione n. %s dal sito: %s",
+        prenotazione.numero,
+        libro.isbn,
+    )
     return prenotazione
 
 
@@ -139,44 +168,74 @@ def un_libro(isbn: str, sessione: SessioneDb) -> LibroPubblico:
 
 
 @app.get("/api/cerca")
-def cerca_libri(q: str, sessione: SessioneDb) -> list[LibroPubblico]:
+def cerca_libri(
+    q: str, sessione: SessioneDb
+) -> list[LibroPubblico]:
     """I libri con la parola q nel titolo."""
-    return [pubblico(libro) for libro in Catalogo(sessione).cerca(q)]
+    return [
+        pubblico(libro)
+        for libro in Catalogo(sessione).cerca(q)
+    ]
 
 
 @app.post("/api/prenotazioni", status_code=201)
-def nuova_prenotazione(richiesta: RichiestaPrenotazione,
-                       sessione: SessioneDb) -> PrenotazioneRegistrata:
-    """Prenota un libro: i dati arrivano in JSON, nel corpo della richiesta."""
+def nuova_prenotazione(
+    richiesta: RichiestaPrenotazione, sessione: SessioneDb
+) -> PrenotazioneRegistrata:
+    """Prenota un libro: i dati arrivano
+    in JSON, nel corpo della richiesta."""
     libro = trova(Catalogo(sessione), richiesta.isbn)
-    prenotazione = prenota(sessione, libro, richiesta.nome, richiesta.telefono)
+    prenotazione = prenota(
+        sessione, libro, richiesta.nome, richiesta.telefono
+    )
     assert prenotazione.numero is not None
-    return PrenotazioneRegistrata(numero=prenotazione.numero, titolo=libro.titolo,
-                                  nome=richiesta.nome)
+    return PrenotazioneRegistrata(
+        numero=prenotazione.numero,
+        titolo=libro.titolo,
+        nome=richiesta.nome,
+    )
 
 
 # --- Le pagine HTML ---
 
 @app.get("/", response_class=HTMLResponse)
-def pagina_catalogo(request: Request, sessione: SessioneDb, q: str = "") -> HTMLResponse:
+def pagina_catalogo(
+    request: Request, sessione: SessioneDb, q: str = ""
+) -> HTMLResponse:
     """Il catalogo, tutto o filtrato dalla ricerca."""
     catalogo = Catalogo(sessione)
     libri = catalogo.cerca(q) if q else list(catalogo)
-    return pagine.TemplateResponse(request, "catalogo.html", {"libri": libri, "q": q})
+    return pagine.TemplateResponse(
+        request, "catalogo.html", {"libri": libri, "q": q}
+    )
 
 
 @app.get("/libri/{isbn}", response_class=HTMLResponse)
-def pagina_libro(request: Request, isbn: str, sessione: SessioneDb) -> HTMLResponse:
+def pagina_libro(
+    request: Request, isbn: str, sessione: SessioneDb
+) -> HTMLResponse:
     """La scheda di un libro, con il modulo per prenotarlo."""
     libro = trova(Catalogo(sessione), isbn)
-    return pagine.TemplateResponse(request, "libro.html", {"libro": libro})
+    return pagine.TemplateResponse(
+        request, "libro.html", {"libro": libro}
+    )
 
 
 @app.post("/libri/{isbn}/prenota", response_class=HTMLResponse)
-def pagina_prenotazione(request: Request, isbn: str, sessione: SessioneDb,
-                        nome: Annotated[str, Form()],
-                        telefono: Annotated[str, Form()] = "") -> HTMLResponse:
+def pagina_prenotazione(
+    request: Request,
+    isbn: str,
+    sessione: SessioneDb,
+    nome: Annotated[str, Form()],
+    telefono: Annotated[str, Form()] = "",
+) -> HTMLResponse:
     """Riceve il modulo di prenotazione e mostra la conferma."""
     libro = trova(Catalogo(sessione), isbn)
-    prenotazione = prenota(sessione, libro, nome.strip(), telefono.strip())
-    return pagine.TemplateResponse(request, "prenotazione.html", {"prenotazione": prenotazione})
+    prenotazione = prenota(
+        sessione, libro, nome.strip(), telefono.strip()
+    )
+    return pagine.TemplateResponse(
+        request,
+        "prenotazione.html",
+        {"prenotazione": prenotazione},
+    )

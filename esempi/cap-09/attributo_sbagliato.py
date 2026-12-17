@@ -1,4 +1,5 @@
-# Con una classe, lo stesso errore di battitura produce un messaggio più preciso
+# Con una classe, lo stesso errore di
+# battitura produce un messaggio più preciso
 from dataclasses import dataclass
 from decimal import Decimal
 

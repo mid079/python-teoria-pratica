@@ -1,4 +1,5 @@
-"""Il comando esporta: i grafici dell'anno e il file Excel, nella cartella report."""
+"""Il comando esporta: i grafici dell'anno
+e il file Excel, nella cartella report."""
 from pathlib import Path
 
 import matplotlib.style
@@ -6,14 +7,25 @@ import matplotlib.style
 from capoverso.banco import FILE_DATABASE
 from capoverso.database import crea_motore
 from capoverso.foglio import esporta_excel
-from capoverso.grafici import FILE_STILE, grafico_classifica, grafico_generi, grafico_incasso
-from capoverso.report import leggi_libri, leggi_vendite, venduto_per_mese
+from capoverso.grafici import (
+    FILE_STILE,
+    grafico_classifica,
+    grafico_generi,
+    grafico_incasso,
+)
+from capoverso.report import (
+    leggi_libri,
+    leggi_vendite,
+    venduto_per_mese,
+)
 
-CARTELLA_REPORT = Path("report")           # nella cartella da cui si lancia il comando
+# nella cartella da cui si lancia il comando
+CARTELLA_REPORT = Path("report")
 
 
 def main() -> None:
-    """Disegna i tre grafici e scrive il file Excel dell'ultimo anno con vendite."""
+    """Disegna i tre grafici e scrive il file
+    Excel dell'ultimo anno con vendite."""
     motore = crea_motore(f"sqlite:///{FILE_DATABASE}")
     vendite = leggi_vendite(motore)
     if vendite.empty:
@@ -24,7 +36,9 @@ def main() -> None:
     CARTELLA_REPORT.mkdir(exist_ok=True)
     matplotlib.style.use(FILE_STILE)
     grafici = {
-        "incasso.png": grafico_incasso(venduto_per_mese(dell_anno), anno),
+        "incasso.png": grafico_incasso(
+            venduto_per_mese(dell_anno), anno
+        ),
         "generi.png": grafico_generi(dell_anno),
         "classifica.png": grafico_classifica(dell_anno),
     }

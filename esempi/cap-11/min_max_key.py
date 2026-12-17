@@ -6,4 +6,5 @@ libri = [
 ]
 
 print(max(libri, key=lambda libro: libro[2]))      # il più venduto
-print(min(libri, key=lambda libro: libro[1]))      # l'edizione più vecchia
+# l'edizione più vecchia
+print(min(libri, key=lambda libro: libro[1]))

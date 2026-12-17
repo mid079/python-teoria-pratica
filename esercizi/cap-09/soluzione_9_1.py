@@ -1,4 +1,5 @@
-# Soluzione 9.1: una classe scritta a mano, con __init__, un metodo e __str__
+# Soluzione 9.1: una classe scritta a
+# mano, con __init__, un metodo e __str__
 class Distributore:
     def __init__(self, nome, email, giorni_consegna):
         self.nome = nome
@@ -10,12 +11,17 @@ class Distributore:
         return self.giorni_consegna <= 2
 
     def __str__(self):
-        return f"{self.nome} <{self.email}>, consegna in {self.giorni_consegna} giorni"
+        return (
+            f"{self.nome} <{self.email}>, consegna "
+            f"in {self.giorni_consegna} giorni"
+        )
 
 
 distributori = [
     Distributore("Libri del Nord", "ordini@librinord.example", 2),
-    Distributore("Carta e Inchiostro", "info@cartaeinchiostro.example", 5),
+    Distributore(
+        "Carta e Inchiostro", "info@cartaeinchiostro.example", 5
+    ),
 ]
 for distributore in distributori:
     print(distributore)

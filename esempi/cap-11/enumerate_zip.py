@@ -1,5 +1,9 @@
 # enumerate numera gli elementi; zip cammina su due liste insieme
-classifica = ["I promessi sposi", "Le avventure di Pinocchio", "Cuore"]
+classifica = [
+    "I promessi sposi",
+    "Le avventure di Pinocchio",
+    "Cuore",
+]
 copie = [320, 261, 206]
 
 for posizione, titolo in enumerate(classifica, start=1):

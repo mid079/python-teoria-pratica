@@ -1,7 +1,15 @@
-# Counter conta, defaultdict prepara un valore iniziale per le chiavi nuove
+# Counter conta, defaultdict prepara un
+# valore iniziale per le chiavi nuove
 from collections import Counter, defaultdict
 
-vendite = ["Cuore", "Myricae", "Cuore", "I promessi sposi", "Cuore", "Myricae"]
+vendite = [
+    "Cuore",
+    "Myricae",
+    "Cuore",
+    "I promessi sposi",
+    "Cuore",
+    "Myricae",
+]
 
 conteggio = Counter(vendite)
 print(conteggio)

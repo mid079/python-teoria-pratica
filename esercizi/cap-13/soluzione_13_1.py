@@ -1,10 +1,12 @@
-# Soluzione 13.1: i libri di un genere, dal più vecchio al più recente
+# Soluzione 13.1: i libri di un genere,
+# dal più vecchio al più recente
 from prova import apri_database
 
 connessione = apri_database()
 genere = input("Genere: ").strip()
 cursore = connessione.execute(
-    "SELECT titolo, anno FROM libri WHERE genere = ? ORDER BY anno", (genere,)
+    "SELECT titolo, anno FROM libri WHERE genere = ? ORDER BY anno",
+    (genere,),
 )
 trovati = cursore.fetchall()
 if len(trovati) == 0:

@@ -3,7 +3,8 @@ import tomllib
 from pathlib import Path
 
 percorso = Path(__file__).parent / "config.toml"
-with open(percorso, "rb") as file:                # tomllib vuole il file in binario
+# tomllib vuole il file in binario
+with open(percorso, "rb") as file:
     configurazione = tomllib.load(file)
 
 print(configurazione)

@@ -1,4 +1,5 @@
-# frozen=True: un oggetto che, una volta creato, non si può più modificare
+# frozen=True: un oggetto che, una volta
+# creato, non si può più modificare
 from dataclasses import FrozenInstanceError, dataclass
 from decimal import Decimal
 

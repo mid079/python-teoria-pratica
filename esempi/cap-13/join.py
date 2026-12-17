@@ -11,12 +11,17 @@ connessione.execute("""
 """)
 connessione.executemany(
     "INSERT INTO righe (isbn, copie) VALUES (?, ?)",
-    [("9788800000062", 1), ("9788800000017", 2), ("9788800000062", 1)],
+    [
+        ("9788800000062", 1),
+        ("9788800000017", 2),
+        ("9788800000062", 1),
+    ],
 )
 
 print(connessione.execute("SELECT * FROM righe").fetchall())
 
-# JOIN affianca a ogni riga venduta la riga del libro con lo stesso ISBN
+# JOIN affianca a ogni riga venduta la
+# riga del libro con lo stesso ISBN
 cursore = connessione.execute("""
     SELECT righe.id, libri.titolo, righe.copie
     FROM righe

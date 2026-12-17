@@ -1,4 +1,5 @@
-# try ed except: provare, e se va storto rimediare invece di fermarsi
+# try ed except: provare, e se va
+# storto rimediare invece di fermarsi
 from decimal import Decimal, InvalidOperation
 
 
@@ -9,7 +10,9 @@ def chiedi_prezzo():
         try:
             return Decimal(testo.replace(",", "."))
         except InvalidOperation:
-            print("Questo non è un prezzo: riprova, per esempio 12,50")
+            print(
+                "Questo non è un prezzo: riprova, per esempio 12,50"
+            )
 
 
 prezzo = chiedi_prezzo()

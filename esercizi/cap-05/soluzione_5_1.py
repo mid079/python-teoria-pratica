@@ -1,7 +1,9 @@
 # Soluzione 5.1: il cognome dell'autore, per ordinare gli scaffali
 def cognome(autore):
-    """Restituisce l'ultima parola del nome dell'autore, in maiuscolo."""
-    parole = autore.strip().split()      # split() divide il testo nelle sue parole
+    """Restituisce l'ultima parola del
+    nome dell'autore, in maiuscolo."""
+    # split() divide il testo nelle sue parole
+    parole = autore.strip().split()
     return parole[-1].upper()
 
 

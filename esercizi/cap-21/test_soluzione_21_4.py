@@ -1,4 +1,5 @@
-# Soluzione 21.4: il test della pagina di stato, su un database di prova con un libro
+# Soluzione 21.4: il test della pagina di
+# stato, su un database di prova con un libro
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -16,9 +17,18 @@ from soluzione_21_3 import app
 def client(tmp_path: Path) -> Iterator[TestClient]:
     motore = crea_motore(f"sqlite:///{tmp_path / 'stato.db'}")
     with Session(motore) as prima:
-        prima.add(Libro(isbn="9788800000062", titolo="Cuore", anno=2022, prezzo_centesimi=950,
-                        copie=4, editore=Editore(nome="Il Ponte"), genere=Genere(nome="ragazzi"),
-                        autori=[Autore(nome="Edmondo De Amicis")]))
+        prima.add(
+            Libro(
+                isbn="9788800000062",
+                titolo="Cuore",
+                anno=2022,
+                prezzo_centesimi=950,
+                copie=4,
+                editore=Editore(nome="Il Ponte"),
+                genere=Genere(nome="ragazzi"),
+                autori=[Autore(nome="Edmondo De Amicis")],
+            )
+        )
         prima.commit()
 
     def sessione_di_prova() -> Iterator[Session]:
@@ -33,4 +43,8 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
 def test_stato(client: TestClient) -> None:
     risposta = client.get("/stato")
     assert risposta.status_code == 200
-    assert risposta.json() == {"stato": "ok", "ambiente": "sviluppo", "libri": 1}
+    assert risposta.json() == {
+        "stato": "ok",
+        "ambiente": "sviluppo",
+        "libri": 1,
+    }

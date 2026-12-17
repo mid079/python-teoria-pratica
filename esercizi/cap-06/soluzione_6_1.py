@@ -1,7 +1,8 @@
 # Soluzione 6.1: aggiungere un promemoria in fondo al file
 promemoria = input("Nuovo promemoria: ").strip()
 
-with open("promemoria.txt", "a", encoding="utf-8") as file:   # "a": aggiungi in fondo
+# "a": aggiungi in fondo
+with open("promemoria.txt", "a", encoding="utf-8") as file:
     file.write(promemoria + "\n")
 
 print("Promemoria salvati:")

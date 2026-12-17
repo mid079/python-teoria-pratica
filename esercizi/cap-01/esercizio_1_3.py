@@ -1,4 +1,4 @@
-# Esercizio 1.3: questo script contiene tre errori. Trovali e correggili uno alla volta.
+# Esercizio 1.3: tre errori da trovare e correggere uno alla volta.
 from decimal import Decimal
 
 prezzo = Decimal("14.90)

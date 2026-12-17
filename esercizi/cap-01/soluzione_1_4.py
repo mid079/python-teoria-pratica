@@ -2,7 +2,8 @@
 from decimal import Decimal
 
 prezzo = Decimal(input("Prezzo del libro: ").replace(",", "."))
-copie = int(input("Numero di copie: "))   # int() trasforma il testo in un numero intero
+# int() trasforma il testo in un numero intero
+copie = int(input("Numero di copie: "))
 
 totale = prezzo * copie
 print(f"Totale da pagare: {totale} euro")

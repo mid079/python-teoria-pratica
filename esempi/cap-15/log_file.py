@@ -14,5 +14,5 @@ log.info("Vendita n. 1 registrata")
 try:
     prezzo = int("12,50")
 except ValueError:
-    log.exception("Prezzo non valido")           # scrive anche il traceback
+    log.exception("Prezzo non valido")  # scrive anche il traceback
 print("Fatto: il registro è nel file prova.log")

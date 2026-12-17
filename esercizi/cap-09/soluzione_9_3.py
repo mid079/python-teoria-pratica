@@ -1,4 +1,5 @@
-# Soluzione 9.3: una proprietà calcolata, il valore delle copie in magazzino
+# Soluzione 9.3: una proprietà calcolata,
+# il valore delle copie in magazzino
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -11,7 +12,8 @@ class Libro:
 
     @property
     def valore_magazzino(self):
-        """Il valore delle copie presenti: prezzo per numero di copie."""
+        """Il valore delle copie presenti:
+        prezzo per numero di copie."""
         return self.prezzo * self.copie
 
 

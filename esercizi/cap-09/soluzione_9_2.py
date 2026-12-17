@@ -1,4 +1,5 @@
-# Soluzione 9.2: la stessa classe scritta come dataclass, con un valore predefinito
+# Soluzione 9.2: la stessa classe scritta
+# come dataclass, con un valore predefinito
 from dataclasses import dataclass
 
 
@@ -14,4 +15,8 @@ class Distributore:
 
 
 print(Distributore("Libri del Nord", "ordini@librinord.example", 2))
-print(Distributore("Carta e Inchiostro", "info@cartaeinchiostro.example"))
+print(
+    Distributore(
+        "Carta e Inchiostro", "info@cartaeinchiostro.example"
+    )
+)

@@ -1,5 +1,11 @@
-# Le list comprehension: costruire una lista nuova da un'altra, in una riga
-titoli = ["I promessi sposi", "Cuore", "Myricae", "Le avventure di Pinocchio"]
+# Le list comprehension: costruire una
+# lista nuova da un'altra, in una riga
+titoli = [
+    "I promessi sposi",
+    "Cuore",
+    "Myricae",
+    "Le avventure di Pinocchio",
+]
 
 # Il ciclo che conosciamo
 etichette = []

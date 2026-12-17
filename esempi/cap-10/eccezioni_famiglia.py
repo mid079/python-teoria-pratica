@@ -1,4 +1,5 @@
-# Ereditarietà: le eccezioni di Capoverso discendono tutte da CapoversoErrore
+# Ereditarietà: le eccezioni di Capoverso
+# discendono tutte da CapoversoErrore
 class CapoversoErrore(Exception):
     """Un problema previsto dal programma di Capoverso."""
 

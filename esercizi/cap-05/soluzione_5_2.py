@@ -12,4 +12,7 @@ def cifra_controllo(dodici):
 
 
 for dodici in ["978880000001", "978880000006", "978880000007"]:
-    print(f"{dodici} + {cifra_controllo(dodici)} = {dodici}{cifra_controllo(dodici)}")
+    print(
+        f"{dodici} + {cifra_controllo(dodici)} "
+        f"= {dodici}{cifra_controllo(dodici)}"
+    )

@@ -1,6 +1,7 @@
 # Cercare i libri per titolo, senza badare alle maiuscole
 def cerca_titolo(catalogo, parola):
-    """Restituisce gli ISBN dei libri il cui titolo contiene la parola cercata."""
+    """Restituisce gli ISBN dei libri il cui
+    titolo contiene la parola cercata."""
     trovati = []
     for isbn, scheda in catalogo.items():
         if parola.lower() in scheda["titolo"].lower():

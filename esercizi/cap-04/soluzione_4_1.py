@@ -1,6 +1,7 @@
 # Soluzione 4.1: quante copie di un libro ci sono in negozio
 def copie_in_negozio(catalogo, isbn):
-    """Restituisce le copie del libro, oppure 0 se l'ISBN non è nel catalogo."""
+    """Restituisce le copie del libro, oppure
+    0 se l'ISBN non è nel catalogo."""
     if isbn in catalogo:
         return catalogo[isbn]["copie"]
     return 0

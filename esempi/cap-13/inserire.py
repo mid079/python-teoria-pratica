@@ -1,7 +1,8 @@
 # inserire.py: aggiungere una riga a una tabella, con i parametri
 import sqlite3
 
-connessione = sqlite3.connect(":memory:")          # un database in memoria, solo per provare
+# un database in memoria, solo per provare
+connessione = sqlite3.connect(":memory:")
 connessione.execute("""
     CREATE TABLE libri (
         isbn   TEXT PRIMARY KEY,
@@ -11,11 +12,13 @@ connessione.execute("""
     )
 """)
 
-# I punti interrogativi sono i posti dei valori, che arrivano nella tupla
+# I punti interrogativi sono i posti
+# dei valori, che arrivano nella tupla
 connessione.execute(
-    "INSERT INTO libri (isbn, titolo, prezzo, copie) VALUES (?, ?, ?, ?)",
+    "INSERT INTO libri (isbn, titolo, "
+    "prezzo, copie) VALUES (?, ?, ?, ?)",
     ("9788800000017", "I promessi sposi", 1250, 3),
 )
-connessione.commit()                               # rende definitive le modifiche
+connessione.commit()  # rende definitive le modifiche
 
 print(connessione.execute("SELECT * FROM libri").fetchall())

@@ -1,4 +1,5 @@
-# Soluzione 11.1: dai prezzi scritti come testo a una lista di Decimal, con un filtro
+# Soluzione 11.1: dai prezzi scritti come
+# testo a una lista di Decimal, con un filtro
 from decimal import Decimal
 
 scritti = ["12,50", "9,90", "10,50", "8,90", "13,00"]

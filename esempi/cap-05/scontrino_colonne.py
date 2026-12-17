@@ -3,12 +3,14 @@ from decimal import Decimal
 
 
 def euro(importo):
-    """Scrive un importo all'italiana, con due decimali e la virgola."""
+    """Scrive un importo all'italiana,
+    con due decimali e la virgola."""
     return f"{importo:.2f}".replace(".", ",")
 
 
 def riga(voce, importo):
-    """Una riga di scontrino: la voce a sinistra, l'importo a destra."""
+    """Una riga di scontrino: la voce
+    a sinistra, l'importo a destra."""
     return f"{voce:<26}{euro(importo):>8}"
 
 

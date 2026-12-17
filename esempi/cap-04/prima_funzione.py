@@ -1,4 +1,5 @@
-# Una funzione si definisce una volta e si usa tutte le volte che serve
+# Una funzione si definisce una volta
+# e si usa tutte le volte che serve
 def stampa_insegna():
     print("Capoverso")
     print("Libreria indipendente")

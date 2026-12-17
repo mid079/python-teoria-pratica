@@ -1,4 +1,5 @@
-# Soluzione 10.2: un Enum per i generi, e il conteggio dei libri per genere
+# Soluzione 10.2: un Enum per i generi,
+# e il conteggio dei libri per genere
 from enum import Enum
 
 

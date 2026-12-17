@@ -8,6 +8,6 @@ while giorno.year == 2025:
     giorni += 1
     if giorno.weekday() == 6:
         domeniche += 1
-    giorno += timedelta(days=1)                   # il giorno dopo, anche a fine mese
+    giorno += timedelta(days=1)  # il giorno dopo, anche a fine mese
 print(f"Giorni del 2025: {giorni}, di cui domeniche: {domeniche}")
 print(f"Ultimo giorno visitato: {giorno - timedelta(days=1)}")

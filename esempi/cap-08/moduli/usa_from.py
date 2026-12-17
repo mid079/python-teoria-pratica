@@ -1,4 +1,5 @@
-# Importare solo alcuni nomi: si usano direttamente, senza il nome del modulo
+# Importare solo alcuni nomi: si usano
+# direttamente, senza il nome del modulo
 from decimal import Decimal
 
 from strumenti import euro, separatore

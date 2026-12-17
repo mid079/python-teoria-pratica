@@ -11,7 +11,10 @@ def copie_vendute(libro):
     return libro[2]
 
 
-print(sorted(libri))                                    # per titolo, il primo elemento
-print(sorted(libri, key=copie_vendute))                 # per copie, dalla meno venduta
-print(sorted(libri, key=copie_vendute, reverse=True))   # per copie, dalla più venduta
-print(sorted(libri, key=lambda libro: libro[1]))        # per anno, con una lambda
+print(sorted(libri))  # per titolo, il primo elemento
+# per copie, dalla meno venduta
+print(sorted(libri, key=copie_vendute))
+# per copie, dalla più venduta
+print(sorted(libri, key=copie_vendute, reverse=True))
+# per anno, con una lambda
+print(sorted(libri, key=lambda libro: libro[1]))

@@ -11,7 +11,8 @@ class PrezzoNonValido(CapoversoErrore):
 
 
 def prezzo_da_testo(testo):
-    """Trasforma un prezzo scritto a mano in un Decimal, o solleva PrezzoNonValido."""
+    """Trasforma un prezzo scritto a mano in
+    un Decimal, o solleva PrezzoNonValido."""
     try:
         prezzo = Decimal(testo.strip().replace(",", "."))
     except InvalidOperation:
