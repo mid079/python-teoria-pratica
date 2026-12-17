@@ -1,0 +1,35 @@
+# capoverso.mplstyle: lo stile dei grafici di Capoverso, in scala di grigi per la stampa
+
+# La figura e il salvataggio
+figure.figsize: 6.4, 3.6
+figure.dpi: 100
+savefig.dpi: 300
+savefig.bbox: tight
+
+# I testi
+font.family: sans-serif
+font.size: 10
+axes.titlesize: 11
+axes.titleweight: bold
+axes.titlelocation: left
+
+# Gli assi: solo quelli in basso e a sinistra, la griglia leggera e dietro i dati
+axes.spines.top: False
+axes.spines.right: False
+axes.edgecolor: 444444
+axes.labelcolor: 333333
+axes.grid: True
+axes.grid.axis: y
+axes.axisbelow: True
+grid.color: dddddd
+grid.linewidth: 0.6
+xtick.color: 444444
+ytick.color: 444444
+
+# Le serie: tre grigi ben distinti, linee spesse, legenda senza cornice
+axes.prop_cycle: cycler('color', ['222222', '808080', 'bfbfbf'])
+lines.linewidth: 2
+lines.markersize: 6
+patch.edgecolor: 222222
+hatch.linewidth: 0.8
+legend.frameon: False

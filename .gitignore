@@ -30,3 +30,8 @@ Thumbs.db
 capoverso/src/capoverso/dati/vendite.json
 capoverso/src/capoverso/dati/prenotazioni.json
 capoverso/src/capoverso/dati/cache/
+capoverso/report/
+esempi/cap-19/*.png
+esempi/cap-19/*.xlsx
+esercizi/cap-19/*.png
+esercizi/cap-19/*.xlsx

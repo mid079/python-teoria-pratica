@@ -10,6 +10,8 @@ requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.168.2",
     "httpx>=0.29.0",
+    "matplotlib>=3.11.2",
+    "openpyxl>=3.1.5",
     "pandas>=3.1.2",
     "sqlmodel>=0.0.51",
     "tzdata>=2026.6",
@@ -21,6 +23,7 @@ simula-vendite = "capoverso.simulazione:main"
 statistiche = "capoverso.statistiche:main"
 importa-dati = "capoverso.importazione:main"
 report = "capoverso.report:main"
+esporta = "capoverso.esporta:main"
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
@@ -31,6 +34,7 @@ dev = [
     "mypy>=2.5.0",
     "pandas-stubs>=3.1.2.261202",
     "pytest>=9.2.0",
+    "types-openpyxl>=3.1.5.20261216",
 ]
 
 [tool.mypy]
