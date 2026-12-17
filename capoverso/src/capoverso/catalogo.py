@@ -83,8 +83,8 @@ def carica_catalogo(percorso: Path) -> list[Libro]:
                 prezzo = Decimal(dati["prezzo"])
                 copie = int(dati["copie"])
                 anno = int(dati["anno"])
-            except (InvalidOperation, ValueError):
-                raise ValueError(f"riga {numero_riga}: prezzo, copie o anno non validi")
+            except (InvalidOperation, ValueError) as errore:
+                raise ValueError(f"riga {numero_riga}: prezzo, copie o anno non validi") from errore
             # Un oggetto per ogni nome: la seconda volta si riusa quello già creato
             if dati["editore"] not in editori:
                 editori[dati["editore"]] = Editore(nome=dati["editore"])

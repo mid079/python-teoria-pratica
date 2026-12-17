@@ -4,7 +4,6 @@ from email.message import EmailMessage
 from typing import Any
 
 
-
 def componi_email(mittente: str, destinatario: str, oggetto: str, testo: str,
                   allegato: bytes, nome_allegato: str) -> EmailMessage:
     """Un messaggio con il testo nel corpo e un file Excel allegato."""

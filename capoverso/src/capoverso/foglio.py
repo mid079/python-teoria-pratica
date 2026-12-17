@@ -14,7 +14,7 @@ FORMATO_DATA = "DD/MM/YYYY"
 
 def sistema_foglio(foglio: Worksheet, larghezze: list[int]) -> None:
     """Larghezza delle colonne, intestazione bloccata, euro e date nel formato giusto."""
-    for colonna, larghezza in zip("ABCDEF", larghezze):
+    for colonna, larghezza in zip("ABCDEF", larghezze, strict=False):    # anche meno di sei colonne
         foglio.column_dimensions[colonna].width = larghezza
     foglio.freeze_panes = "A2"                             # la prima riga resta ferma scorrendo
     intestazioni = [cella.value for cella in foglio[1]]

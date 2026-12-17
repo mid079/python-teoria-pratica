@@ -1,13 +1,18 @@
 # La configurazione di Capoverso.
-# I segreti, come le password, non vanno qui: vanno in config.local.toml, che git ignora.
+# I segreti, come le password, non vanno qui: vanno in config.local.toml, che git ignora,
+# o nelle variabili d'ambiente CAPOVERSO_SEZIONE_CHIAVE, come CAPOVERSO_EMAIL_PASSWORD.
 
 [negozio]
 nome = "Capoverso"
 giorni_per_ritirare = 15        # dopo questi giorni una prenotazione arrivata si libera
 
 [log]
-file = "log/capoverso.log"      # rispetto alla cartella del progetto
+file = "log/capoverso.log"      # rispetto alla cartella del progetto; vuoto: sull'uscita degli errori
 livello = "INFO"                # DEBUG, INFO, WARNING, ERROR o CRITICAL
+
+[sito]
+ambiente = "sviluppo"           # sul server: "produzione", che nasconde le pagine /docs
+database = ""                   # vuoto: il database nel pacchetto; sul server, il percorso del file
 
 [openlibrary]
 # Open Library chiede a chi usa le sue API di presentarsi: nome del programma e un contatto.

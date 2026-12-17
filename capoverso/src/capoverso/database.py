@@ -12,7 +12,6 @@ from sqlalchemy import Engine, event, func, update
 from sqlmodel import Session, SQLModel, col, create_engine, select
 
 from capoverso.errori import GiacenzaInsufficiente
-from capoverso.openlibrary import Scheda
 from capoverso.modelli import (
     Autore,
     Cliente,
@@ -26,6 +25,7 @@ from capoverso.modelli import (
     da_centesimi,
     in_centesimi,
 )
+from capoverso.openlibrary import Scheda
 
 log = logging.getLogger(__name__)                 # il registro di questo modulo
 

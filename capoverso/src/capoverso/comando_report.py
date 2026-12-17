@@ -21,7 +21,7 @@ def mese_da_testo(testo: str) -> pd.Period:
     try:
         return pd.Period(date.fromisoformat(f"{testo}-01"), freq="M")
     except ValueError:
-        raise argparse.ArgumentTypeError(f"mese non valido: {testo!r}, scrivilo come 2025-12")
+        raise argparse.ArgumentTypeError(f"mese non valido: {testo!r}, scrivilo come 2025-12") from None
 
 
 def leggi_argomenti(argomenti: list[str] | None = None) -> argparse.Namespace:

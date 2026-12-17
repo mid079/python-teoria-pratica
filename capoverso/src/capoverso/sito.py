@@ -1,6 +1,7 @@
 """Il sito di Capoverso: le API in JSON e le pagine HTML per i clienti."""
 import logging
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
@@ -15,14 +16,33 @@ from sqlmodel import Session, SQLModel
 
 from capoverso.banco import FILE_DATABASE
 from capoverso.catalogo import Catalogo
+from capoverso.configurazione import carica_configurazione, configura_log
 from capoverso.database import crea_motore
 from capoverso.errori import CapoversoErrore
 from capoverso.modelli import Cliente, Libro, Prenotazione
 
 CARTELLA = Path(__file__).parent
 log = logging.getLogger(__name__)
+configurazione = carica_configurazione()
+IN_PRODUZIONE = configurazione["sito"]["ambiente"] == "produzione"
 
-app = FastAPI(title="Capoverso", description="Il catalogo della libreria Capoverso")
+
+@asynccontextmanager
+async def ciclo_di_vita(app: FastAPI) -> AsyncIterator[None]:
+    """Quello che il sito fa all'avvio, prima della prima richiesta: qui, preparare il registro."""
+    configura_log(configurazione)
+    log.info("Sito avviato, ambiente: %s", configurazione["sito"]["ambiente"])
+    yield                                        # da qui il sito serve le richieste, fino allo stop
+
+
+app = FastAPI(
+    title="Capoverso",
+    description="Il catalogo della libreria Capoverso",
+    lifespan=ciclo_di_vita,
+    docs_url=None if IN_PRODUZIONE else "/docs",              # in produzione, niente pagine
+    redoc_url=None if IN_PRODUZIONE else "/redoc",            # che descrivono le API a tutti
+    openapi_url=None if IN_PRODUZIONE else "/openapi.json",
+)
 app.mount("/static", StaticFiles(directory=CARTELLA / "static"), name="static")
 pagine = Jinja2Templates(directory=CARTELLA / "templates")
 pagine.env.trim_blocks = True                    # niente righe vuote al posto dei {% ... %}
@@ -33,7 +53,8 @@ pagine.env.lstrip_blocks = True
 
 @cache                                           # il motore si crea una volta sola
 def motore() -> Engine:
-    return crea_motore(f"sqlite:///{FILE_DATABASE}")
+    percorso = configurazione["sito"]["database"] or FILE_DATABASE   # vuoto: quello del pacchetto
+    return crea_motore(f"sqlite:///{percorso}")
 
 
 def apri_sessione() -> Iterator[Session]:
@@ -91,7 +112,7 @@ def trova(catalogo: Catalogo, isbn: str) -> Libro:
     try:
         return catalogo.libro(isbn)
     except CapoversoErrore as errore:
-        raise HTTPException(status_code=404, detail=str(errore))
+        raise HTTPException(status_code=404, detail=str(errore)) from errore
 
 
 def prenota(sessione: SessioneDb, libro: Libro, nome: str, telefono: str) -> Prenotazione:

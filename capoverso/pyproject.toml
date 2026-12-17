@@ -35,6 +35,7 @@ dev = [
     "mypy>=2.5.0",
     "pandas-stubs>=3.1.2.261202",
     "pytest>=9.2.0",
+    "ruff>=0.17.7",
     "types-openpyxl>=3.1.5.20261216",
 ]
 
@@ -45,3 +46,19 @@ files = ["src", "tests"]
 [tool.pytest.ini_options]
 # aiosmtpd usa un tipo che Python 3.15 segnala come superato: è un problema suo, non nostro
 filterwarnings = ["ignore::DeprecationWarning:aiosmtpd.*"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+# E e W: lo stile di PEP 8; F: errori sicuri; I: l'ordine degli import;
+# B: trappole comuni; UP: forme superate; SIM: codice che si può semplificare
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# SQLModel legge i nomi fra virgolette nelle relazioni fra le tabelle: le virgolette restano
+"src/capoverso/modelli.py" = ["UP037"]
+
+[tool.uv.build-backend]
+# Il database, la cache e le scelte locali restano sul computer: non entrano nel pacchetto
+source-exclude = ["*.db", "config.local.toml", "dati/cache", "log"]

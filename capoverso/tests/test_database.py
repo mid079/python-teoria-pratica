@@ -1,9 +1,8 @@
 """I test del database: le vendite, le transazioni, l'importazione e le prenotazioni."""
-from decimal import Decimal
-from pathlib import Path
-
 import logging
 from datetime import date
+from decimal import Decimal
+from pathlib import Path
 
 import pytest
 from sqlmodel import Session
@@ -11,17 +10,16 @@ from sqlmodel import Session
 from capoverso.catalogo import Catalogo
 from capoverso.database import (
     crea_motore,
-    libera_scadute,
-    libro_da_scheda,
     importa_catalogo,
     importa_prenotazioni,
     importa_storico,
+    libera_scadute,
+    libro_da_scheda,
     piu_venduti,
     registra_vendita,
     riepilogo,
 )
 from capoverso.errori import GiacenzaInsufficiente
-from capoverso.openlibrary import Scheda
 from capoverso.modelli import (
     Autore,
     Cliente,
@@ -33,6 +31,7 @@ from capoverso.modelli import (
     StatoPrenotazione,
     Vendita,
 )
+from capoverso.openlibrary import Scheda
 
 
 def test_database_vuoto(sessione: Session) -> None:
