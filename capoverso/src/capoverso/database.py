@@ -1,7 +1,9 @@
 """Il database di Capoverso: il motore, l'importazione dei dati, le vendite e i riepiloghi."""
 import csv
 import json
+import logging
 from collections.abc import Sequence
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,8 @@ from capoverso.modelli import (
     da_centesimi,
     in_centesimi,
 )
+
+log = logging.getLogger(__name__)                 # il registro di questo modulo
 
 
 @event.listens_for(Engine, "connect")
@@ -51,7 +55,7 @@ def importa_storico(sessione: Session, percorso: Path) -> int:
                 copie=int(dati["copie"]),
                 prezzo_centesimi=in_centesimi(Decimal(dati["prezzo"])),
             )
-            sessione.add(Vendita(data=dati["data"], righe=[riga]))
+            sessione.add(Vendita(data=date.fromisoformat(dati["data"]), righe=[riga]))
             importate += 1
     sessione.commit()                          # tutto lo storico in una transazione
     return importate
@@ -92,10 +96,26 @@ def registra_vendita(sessione: Session, vendita: Vendita) -> int:
         if scarico.rowcount == 0:
             messaggio = f"{riga.libro.titolo}: esaurito"
             sessione.rollback()                  # annulla tutto: vendita, righe, copie
+            log.warning("Vendita annullata: %s", messaggio)
             raise GiacenzaInsufficiente(messaggio)
     sessione.commit()
     assert vendita.id is not None                # dopo il commit il numero c'è sempre
+    log.info("Vendita n. %d registrata, %s euro", vendita.id, vendita.pagato)
     return vendita.id
+
+
+def libera_scadute(sessione: Session, giorni_per_ritirare: int, giorno: date) -> list[Prenotazione]:
+    """Annulla le prenotazioni arrivate e non ritirate entro la scadenza; restituisce le liberate."""
+    domanda = select(Prenotazione).where(Prenotazione.stato == StatoPrenotazione.ARRIVATA)
+    liberate: list[Prenotazione] = []
+    for prenotazione in sessione.exec(domanda).all():
+        scadenza = prenotazione.scadenza(giorni_per_ritirare)
+        if scadenza is not None and giorno > scadenza:
+            prenotazione.passa_a(StatoPrenotazione.ANNULLATA, giorno)
+            liberate.append(prenotazione)
+            log.info("Prenotazione n. %d liberata: scaduta il %s", prenotazione.numero, scadenza)
+    sessione.commit()
+    return liberate
 
 
 def riepilogo(sessione: Session) -> tuple[int, Decimal]:

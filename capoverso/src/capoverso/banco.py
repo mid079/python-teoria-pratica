@@ -1,12 +1,22 @@
 """Il banco di Capoverso: la cassa, lo scontrino, le prenotazioni e il menu."""
+import logging
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import Engine
 from sqlmodel import Session, col, select
 
+from capoverso.calendario import data_italiana, oggi
 from capoverso.catalogo import Catalogo
-from capoverso.database import crea_motore, piu_venduti, registra_vendita, riepilogo
+from capoverso.configurazione import carica_configurazione, configura_log
+from capoverso.database import (
+    crea_motore,
+    libera_scadute,
+    piu_venduti,
+    registra_vendita,
+    riepilogo,
+)
 from capoverso.errori import CapoversoErrore
 from capoverso.modelli import (
     Cliente,
@@ -22,6 +32,8 @@ CARTELLA_DATI = Path(__file__).parent / "dati"
 FILE_CATALOGO = CARTELLA_DATI / "catalogo.csv"
 FILE_PRENOTAZIONI = CARTELLA_DATI / "prenotazioni.json"
 FILE_DATABASE = CARTELLA_DATI / "capoverso.db"
+
+log = logging.getLogger(__name__)
 
 
 def euro(importo: Decimal) -> str:
@@ -139,13 +151,16 @@ def prepara_ordine(sessione: Session) -> None:
             print(f"Prenotazioni ordinate: {len(richieste)}")
 
 
-def prenotazioni_aperte(sessione: Session) -> None:
-    """Stampa le prenotazioni non ancora ritirate o annullate."""
+def prenotazioni_aperte(sessione: Session, giorni_per_ritirare: int) -> None:
+    """Stampa le prenotazioni non ancora ritirate o annullate, con la scadenza dei libri arrivati."""
     aperte = 0
     domanda = select(Prenotazione).order_by(col(Prenotazione.numero))
     for prenotazione in sessione.exec(domanda):
         if prenotazione.aperta:
             print(prenotazione)
+            scadenza = prenotazione.scadenza(giorni_per_ritirare)
+            if scadenza is not None:
+                print(f"    da ritirare entro il {data_italiana(scadenza)}")
             aperte += 1
     if aperte == 0:
         print("Nessuna prenotazione aperta")
@@ -164,8 +179,8 @@ def stampa_menu() -> None:
     print("0  Esci")
 
 
-def esegui(scelta: str, sessione: Session) -> None:
-    """Esegue l'operazione scelta nel menu, con la sessione data."""
+def esegui(scelta: str, sessione: Session, configurazione: dict[str, Any]) -> None:
+    """Esegue l'operazione scelta nel menu, con la sessione e la configurazione date."""
     if scelta == "1":
         vendita = nuova_vendita(Catalogo(sessione))
         if len(vendita.righe) > 0:
@@ -192,7 +207,7 @@ def esegui(scelta: str, sessione: Session) -> None:
     elif scelta == "5":
         nuova_prenotazione(sessione)
     elif scelta == "6":
-        prenotazioni_aperte(sessione)
+        prenotazioni_aperte(sessione, configurazione["negozio"]["giorni_per_ritirare"])
     elif scelta == "7":
         aggiorna_prenotazione(sessione)
     else:
@@ -204,20 +219,31 @@ def main() -> None:
     if not FILE_DATABASE.exists():
         print("Il database non c'è ancora: crealo con uv run importa-dati")
         return
+    configurazione = carica_configurazione()
+    configura_log(configurazione)
+    log.info("Banco aperto")
     motore: Engine = crea_motore(f"sqlite:///{FILE_DATABASE}")
     with Session(motore) as sessione:
-        print("Capoverso - cassa")
+        print(f"{configurazione['negozio']['nome']} - cassa - {data_italiana(oggi())}")
         print(f"Catalogo: {len(Catalogo(sessione))} libri, "
               f"{riepilogo(sessione)[0]} vendite registrate")
+        giorni = configurazione["negozio"]["giorni_per_ritirare"]
+        for prenotazione in libera_scadute(sessione, giorni, oggi()):
+            print(f"Prenotazione liberata, il libro torna sullo scaffale: {prenotazione}")
 
     while True:
         stampa_menu()
         scelta = input("Scelta: ").strip()
         if scelta == "0":
+            log.info("Banco chiuso")
             print("Arrivederci")
             break
-        with Session(motore) as sessione:        # una sessione nuova per ogni operazione
-            esegui(scelta, sessione)
+        try:
+            with Session(motore) as sessione:    # una sessione nuova per ogni operazione
+                esegui(scelta, sessione, configurazione)
+        except Exception:
+            log.exception("Errore inatteso nell'operazione %s", scelta)
+            print("Qualcosa è andato storto: i dettagli sono nel registro")
 
 
 if __name__ == "__main__":

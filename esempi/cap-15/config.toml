@@ -1,0 +1,9 @@
+# config.toml: un file di configurazione di prova
+
+[negozio]
+nome = "Capoverso"
+giorni_per_ritirare = 15
+aperto_la_domenica = false
+
+[log]
+livello = "INFO"

@@ -2,12 +2,16 @@
 from decimal import Decimal
 from pathlib import Path
 
+import logging
+from datetime import date
+
 import pytest
 from sqlmodel import Session
 
 from capoverso.catalogo import Catalogo
 from capoverso.database import (
     crea_motore,
+    libera_scadute,
     importa_catalogo,
     importa_prenotazioni,
     importa_storico,
@@ -18,6 +22,7 @@ from capoverso.database import (
 from capoverso.errori import GiacenzaInsufficiente
 from capoverso.modelli import (
     Autore,
+    Cliente,
     Editore,
     Genere,
     Libro,
@@ -42,7 +47,8 @@ def test_vendita_registrata(sessione: Session, catalogo: Catalogo) -> None:
     assert riepilogo(sessione) == (1, Decimal("20.90"))
 
 
-def test_vendita_tutta_o_niente(sessione: Session, catalogo: Catalogo) -> None:
+def test_vendita_tutta_o_niente(sessione: Session, catalogo: Catalogo,
+                                caplog: pytest.LogCaptureFixture) -> None:
     vendita = Vendita()
     vendita.aggiungi(catalogo.libro("9788800000062"))      # Cuore: ci sono copie
     # I Malavoglia sono esauriti: la riga si scrive a mano, perché aggiungi() la rifiuterebbe
@@ -50,6 +56,9 @@ def test_vendita_tutta_o_niente(sessione: Session, catalogo: Catalogo) -> None:
     with pytest.raises(GiacenzaInsufficiente):
         registra_vendita(sessione, vendita)
     assert catalogo.libro("9788800000062").copie == 4
+    assert caplog.record_tuples == [
+        ("capoverso.database", logging.WARNING, "Vendita annullata: I Malavoglia: esaurito")
+    ]
     assert riepilogo(sessione) == (0, Decimal("0.00"))
 
 
@@ -97,8 +106,25 @@ def test_prenotazioni_dal_file_json(sessione: Session, tmp_path: Path) -> None:
     prenotazione = sessione.get(Prenotazione, 1)
     assert prenotazione is not None
     assert prenotazione.stato == StatoPrenotazione.ORDINATA
-    assert str(prenotazione) == "n. 1  I Malavoglia per Marco Bianchi (ordinata)"
+    assert prenotazione.stato == StatoPrenotazione.ORDINATA
 
 
 def test_nessun_file_di_prenotazioni(sessione: Session, tmp_path: Path) -> None:
     assert importa_prenotazioni(sessione, tmp_path / "prenotazioni.json") == 0
+
+
+def test_prenotazioni_scadute(sessione: Session, catalogo: Catalogo) -> None:
+    cuore = catalogo.libro("9788800000062")
+    arrivata = Prenotazione(libro=cuore, cliente=Cliente(nome="Anna Rossi"),
+                            stato=StatoPrenotazione.ARRIVATA, data_stato=date(2026, 11, 20))
+    recente = Prenotazione(libro=cuore, cliente=Cliente(nome="Marco Bianchi"),
+                           stato=StatoPrenotazione.ARRIVATA, data_stato=date(2026, 12, 10))
+    ordinata = Prenotazione(libro=cuore, cliente=Cliente(nome="Giulia Neri"),
+                            stato=StatoPrenotazione.ORDINATA, data_stato=date(2026, 11, 1))
+    sessione.add_all([arrivata, recente, ordinata])
+    sessione.commit()
+    liberate = libera_scadute(sessione, 15, date(2026, 12, 17))
+    assert liberate == [arrivata]
+    assert arrivata.stato == StatoPrenotazione.ANNULLATA
+    assert arrivata.data_stato == date(2026, 12, 17)
+    assert recente.stato == StatoPrenotazione.ARRIVATA

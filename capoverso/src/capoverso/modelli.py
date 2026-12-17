@@ -1,10 +1,11 @@
 """I modelli di Capoverso: le tabelle del database, come classi Python."""
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from enum import Enum
 
 from sqlmodel import Field, Relationship, SQLModel
 
+from capoverso.calendario import data_italiana, oggi
 from capoverso.errori import GiacenzaInsufficiente, TransizioneNonAmmessa
 
 SCONTO_TESSERA = Decimal("5")            # la percentuale di sconto della tessera
@@ -24,11 +25,6 @@ def in_centesimi(importo: Decimal) -> int:
 def da_centesimi(centesimi: int) -> Decimal:
     """Un numero di centesimi, di nuovo in euro: 1250 diventa Decimal('12.50')."""
     return (Decimal(centesimi) / 100).quantize(Decimal("0.01"))
-
-
-def oggi() -> str:
-    """La data di oggi, nella forma 2026-12-17; le date vere arrivano nel capitolo 15."""
-    return date.today().isoformat()
 
 
 class Editore(SQLModel, table=True):
@@ -120,7 +116,7 @@ class Vendita(SQLModel, table=True):
     """Una vendita alla cassa: le righe dello scontrino e lo sconto."""
 
     id: int | None = Field(default=None, primary_key=True)
-    data: str = Field(default_factory=oggi)
+    data: date = Field(default_factory=oggi)
     sconto_centesimi: int = 0
     righe: list[RigaVendita] = Relationship(back_populates="vendita")
 
@@ -189,22 +185,31 @@ class Prenotazione(SQLModel, table=True):
     libro_isbn: str | None = Field(default=None, foreign_key="libro.isbn")
     cliente_id: int | None = Field(default=None, foreign_key="cliente.id")
     stato: StatoPrenotazione = StatoPrenotazione.RICHIESTA
+    data_stato: date = Field(default_factory=oggi)      # il giorno dell'ultimo cambio di stato
 
     libro: Libro = Relationship()
     cliente: Cliente = Relationship()
 
     def __str__(self) -> str:
-        return f"n. {self.numero}  {self.libro.titolo} per {self.cliente.nome} ({self.stato.value})"
+        return (f"n. {self.numero}  {self.libro.titolo} per {self.cliente.nome} "
+                f"({self.stato.value} il {data_italiana(self.data_stato)})")
 
     @property
     def aperta(self) -> bool:
         """True finché la prenotazione non è ritirata o annullata."""
         return len(TRANSIZIONI[self.stato]) > 0
 
-    def passa_a(self, nuovo_stato: StatoPrenotazione) -> None:
-        """Cambia stato, se la regola lo permette; altrimenti solleva TransizioneNonAmmessa."""
+    def passa_a(self, nuovo_stato: StatoPrenotazione, giorno: date | None = None) -> None:
+        """Cambia stato, se la regola lo permette, e ricorda il giorno del cambio (oggi, se non è detto)."""
         if nuovo_stato not in TRANSIZIONI[self.stato]:
             raise TransizioneNonAmmessa(
                 f"una prenotazione {self.stato.value} non può diventare {nuovo_stato.value}"
             )
         self.stato = nuovo_stato
+        self.data_stato = giorno if giorno is not None else oggi()
+
+    def scadenza(self, giorni_per_ritirare: int) -> date | None:
+        """L'ultimo giorno per ritirare un libro arrivato; None se il libro non è arrivato."""
+        if self.stato != StatoPrenotazione.ARRIVATA:
+            return None
+        return self.data_stato + timedelta(days=giorni_per_ritirare)

@@ -1,7 +1,9 @@
 """I test dei modelli: lo sconto, la vendita, il libro e la prenotazione."""
+from datetime import date
 from decimal import Decimal
 
 import pytest
+from sqlmodel import Session
 
 from capoverso.catalogo import Catalogo
 from capoverso.errori import GiacenzaInsufficiente, TransizioneNonAmmessa
@@ -80,3 +82,15 @@ def test_non_si_ritira_un_libro_non_arrivato(catalogo: Catalogo) -> None:
     with pytest.raises(TransizioneNonAmmessa, match="richiesta non può diventare ritirata"):
         prenotazione.passa_a(StatoPrenotazione.RITIRATA)
     assert prenotazione.stato == StatoPrenotazione.RICHIESTA
+
+
+def test_scadenza_di_una_prenotazione(sessione: Session, catalogo: Catalogo) -> None:
+    prenotazione = Prenotazione(libro=catalogo.libro("9788800000062"),
+                                cliente=Cliente(nome="Anna Rossi"))
+    sessione.add(prenotazione)
+    assert prenotazione.scadenza(15) is None                # non ancora arrivata
+    prenotazione.passa_a(StatoPrenotazione.ORDINATA, date(2026, 12, 1))
+    prenotazione.passa_a(StatoPrenotazione.ARRIVATA, date(2026, 12, 20))
+    assert prenotazione.scadenza(15) == date(2027, 1, 4)    # si passa all'anno nuovo
+    sessione.commit()
+    assert str(prenotazione) == "n. 1  Cuore per Anna Rossi (arrivata il 20 dicembre 2026)"

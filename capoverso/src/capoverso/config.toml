@@ -1,0 +1,10 @@
+# La configurazione di Capoverso.
+# I segreti, come le password, non vanno qui: vanno in config.local.toml, che git ignora.
+
+[negozio]
+nome = "Capoverso"
+giorni_per_ritirare = 15        # dopo questi giorni una prenotazione arrivata si libera
+
+[log]
+file = "log/capoverso.log"      # rispetto alla cartella del progetto
+livello = "INFO"                # DEBUG, INFO, WARNING, ERROR o CRITICAL
