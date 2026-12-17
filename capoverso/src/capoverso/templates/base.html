@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>{% block titolo %}Capoverso{% endblock %}</title>
+  <link rel="stylesheet" href="/static/stile.css">
+</head>
+<body>
+  <header>
+    <a href="/" class="insegna">Capoverso</a>
+    <form action="/" method="get">
+      <input type="search" name="q" value="{{ q or '' }}" placeholder="Cerca un titolo">
+      <button>Cerca</button>
+    </form>
+  </header>
+  <main>
+    {% block contenuto %}{% endblock %}
+  </main>
+  <footer>Capoverso, libreria indipendente</footer>
+</body>
+</html>

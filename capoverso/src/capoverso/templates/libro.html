@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titolo %}{{ libro.titolo }} - Capoverso{% endblock %}
+{% block contenuto %}
+  <h1>{{ libro.titolo }}</h1>
+  <p class="autori">{{ libro.autori | map(attribute="nome") | join(", ") }}</p>
+  <dl>
+    <dt>Editore</dt><dd>{{ libro.editore.nome }}</dd>
+    <dt>Anno</dt><dd>{{ libro.anno }}</dd>
+    <dt>Prezzo</dt><dd>{{ "%.2f" | format(libro.prezzo) | replace(".", ",") }} euro</dd>
+    <dt>ISBN</dt><dd>{{ libro.isbn }}</dd>
+  </dl>
+  {% if libro.disponibile %}
+    <p class="disponibile">In negozio: {{ libro.copie }} copie.</p>
+  {% else %}
+    <p class="esaurito">Al momento non c'è: possiamo ordinarlo per te.</p>
+  {% endif %}
+  <h2>Prenota questo libro</h2>
+  <form action="/libri/{{ libro.isbn }}/prenota" method="post">
+    <label>Nome <input name="nome" required></label>
+    <label>Telefono <input name="telefono"></label>
+    <button>Prenota</button>
+  </form>
+{% endblock %}

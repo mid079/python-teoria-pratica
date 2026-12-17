@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titolo %}Prenotazione registrata - Capoverso{% endblock %}
+{% block contenuto %}
+  <h1>Grazie, {{ prenotazione.cliente.nome }}!</h1>
+  <p>Abbiamo registrato la prenotazione n. {{ prenotazione.numero }}
+     per <strong>{{ prenotazione.libro.titolo }}</strong>.</p>
+  <p>Ti chiameremo quando il libro sarà pronto da ritirare.</p>
+  <p><a href="/">Torna al catalogo</a></p>
+{% endblock %}

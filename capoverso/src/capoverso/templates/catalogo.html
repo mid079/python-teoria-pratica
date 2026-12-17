@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block contenuto %}
+  {% if q %}
+    <h1>Risultati per «{{ q }}»</h1>
+  {% else %}
+    <h1>Il catalogo</h1>
+  {% endif %}
+  {% if libri %}
+    <ul class="catalogo">
+      {% for libro in libri %}
+        <li>
+          <a href="/libri/{{ libro.isbn }}">{{ libro.titolo }}</a>,
+          {{ libro.autori | map(attribute="nome") | join(", ") }}
+          {% if libro.disponibile %}
+            <span class="disponibile">disponibile</span>
+          {% else %}
+            <span class="esaurito">da ordinare</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Nessun libro trovato.</p>
+  {% endif %}
+{% endblock %}
