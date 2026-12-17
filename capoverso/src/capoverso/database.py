@@ -165,6 +165,7 @@ def libro_da_scheda(sessione: Session, scheda: Scheda, genere: str, prezzo: Deci
         if autore is None:
             autore = Autore(nome=nome)
         autori.append(autore)
-    return Libro(isbn=scheda.isbn, titolo=scheda.titolo, anno=scheda.anno if scheda.anno is not None else 0,
+    anno = scheda.anno if scheda.anno is not None else 0      # 0: anno da completare
+    return Libro(isbn=scheda.isbn, titolo=scheda.titolo, anno=anno,
                  prezzo_centesimi=in_centesimi(prezzo), copie=copie,
                  editore=editore, genere=trovato, autori=autori)
