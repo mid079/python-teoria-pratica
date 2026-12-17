@@ -1,7 +1,5 @@
 # Esercizio 13.2: l'incasso mese per mese, calcolato dal database
-from capoverso.banco import euro
-from capoverso.database import da_centesimi
-from prova import apri_database
+from prova import apri_database, euro
 
 connessione = apri_database()
 cursore = connessione.execute("""
@@ -12,4 +10,4 @@ cursore = connessione.execute("""
     ORDER BY mese
 """)
 for mese, centesimi in cursore:
-    print(f"{mese}{euro(da_centesimi(centesimi)):>10}")
+    print(f"{mese}{euro(centesimi):>10}")

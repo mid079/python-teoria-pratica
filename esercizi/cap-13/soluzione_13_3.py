@@ -1,7 +1,5 @@
 # Esercizio 13.3: copie vendute e incasso per editore
-from capoverso.banco import euro
-from capoverso.database import da_centesimi
-from prova import apri_database
+from prova import apri_database, euro
 
 connessione = apri_database()
 cursore = connessione.execute("""
@@ -12,4 +10,4 @@ cursore = connessione.execute("""
     ORDER BY incasso DESC
 """)
 for editore, copie, centesimi in cursore:
-    print(f"{editore:<20}{copie:>5} copie{euro(da_centesimi(centesimi)):>10}")
+    print(f"{editore:<20}{copie:>5} copie{euro(centesimi):>10}")
