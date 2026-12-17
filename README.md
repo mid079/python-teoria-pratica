@@ -18,7 +18,7 @@ Nel libro si costruisce, capitolo dopo capitolo, il programma di **Capoverso**, 
 
 ## Seguire il libro capitolo per capitolo
 
-Ogni capitolo ha un tag git, da `cap-01` a `cap-19`. Il tag fotografa il repository alla fine di quel capitolo.
+Ogni capitolo ha un tag git, da `cap-01` a `cap-21`. Il tag fotografa il repository alla fine di quel capitolo.
 
 ```bash
 git clone https://github.com/mid079/python-teoria-pratica.git
