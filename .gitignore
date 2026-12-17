@@ -2,7 +2,7 @@
 __pycache__/
 *.py[cod]
 
-# Ambienti virtuali (dal capitolo 6, con uv)
+# Ambienti virtuali (dal capitolo 8, con uv)
 .venv/
 
 # Cache degli strumenti
@@ -18,7 +18,7 @@ htmlcov/
 capoverso/output/
 capoverso/log/
 
-# Configurazione locale e segreti (capitoli 13 e 18)
+# Configurazione locale e segreti (Parte III e IV)
 .env
 config.local.toml
 
@@ -27,4 +27,4 @@ config.local.toml
 .idea/
 .DS_Store
 Thumbs.db
-capoverso/dati/vendite.json
+capoverso/src/capoverso/dati/vendite.json
