@@ -49,12 +49,12 @@ def dall_ambiente(configurazione: dict[str, Any], ambiente: Mapping[str, str]) -
 def configura_log(configurazione: dict[str, Any]) -> None:
     """Prepara il registro: un file, il livello minimo e la forma di ogni riga.
 
-    Senza un nome di file, il registro va sull'uscita degli errori: sui server lo raccoglie
-    la piattaforma che fa girare il programma.
+    Senza un nome di file, o con un trattino, il registro va sull'uscita degli errori:
+    sui server lo raccoglie la piattaforma che fa girare il programma.
     """
     forma = {"format": "%(asctime)s %(levelname)-8s %(name)s: %(message)s",
              "datefmt": "%Y-%m-%d %H:%M:%S", "level": configurazione["log"]["livello"]}
-    if not configurazione["log"]["file"]:
+    if configurazione["log"]["file"] in ("", "-"):
         logging.basicConfig(**forma)
         return
     file_log = Path(configurazione["log"]["file"])

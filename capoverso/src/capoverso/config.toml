@@ -7,7 +7,7 @@ nome = "Capoverso"
 giorni_per_ritirare = 15        # dopo questi giorni una prenotazione arrivata si libera
 
 [log]
-file = "log/capoverso.log"      # rispetto alla cartella del progetto; vuoto: sull'uscita degli errori
+file = "log/capoverso.log"      # rispetto alla cartella del progetto; "-": sull'uscita degli errori
 livello = "INFO"                # DEBUG, INFO, WARNING, ERROR o CRITICAL
 
 [sito]
