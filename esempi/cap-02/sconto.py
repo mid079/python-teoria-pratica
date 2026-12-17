@@ -10,7 +10,7 @@ if tessera == "s":
     totale = totale - sconto
     print(f"Sconto tessera: {sconto} euro")
 elif totale >= 50:
-    print("Niente tessera: proponi di farla, con questa spesa conviene")
+    print("Il cliente non ha la tessera: con questa spesa conviene proporgliela")
 else:
     print("Nessuno sconto")
 

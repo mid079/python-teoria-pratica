@@ -1,8 +1,6 @@
 # banco.py: il carrello di Capoverso, con lo sconto della tessera
 from decimal import Decimal, ROUND_HALF_UP
 
-LARGHEZZA = 32   # larghezza dello scontrino, in caratteri
-
 print("Capoverso - cassa")
 print("Scrivi i prezzi uno alla volta, poi fine per chiudere.")
 
@@ -15,7 +13,7 @@ while True:
     if testo == "fine":
         break
     if testo == "":
-        continue
+        continue                       # Invio a vuoto: si torna alla domanda
     prezzo = Decimal(testo.replace(",", "."))
     if prezzo <= 0:
         print("Il prezzo deve essere maggiore di zero")
@@ -26,18 +24,19 @@ while True:
 if numero_libri == 0:
     print("Carrello vuoto: nessuno scontrino")
 else:
-    tessera = input("Tessera fedeltà? (s/n) ")
+    totale = totale.quantize(Decimal("0.01"))   # sempre due decimali: 22 diventa 22.00
+    tessera = input("Il cliente ha la tessera? (s/n) ")
     sconto = Decimal("0.00")
     if tessera == "s":
         # 5% di sconto, arrotondato al centesimo come alla cassa
         sconto = (totale * Decimal("0.05")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     da_pagare = totale - sconto
 
-    # Lo scontrino: voci a sinistra (<), importi a destra (>) con due decimali (.2f)
-    print("-" * LARGHEZZA)
-    print(f"{'Libri':<20}{numero_libri:>12}")
-    print(f"{'Totale':<20}{totale:>12.2f}")
+    # Lo scontrino
+    print("-" * 32)
+    print(f"Libri: {numero_libri}")
+    print(f"Totale: {totale} euro")
     if sconto > 0:
-        print(f"{'Sconto tessera 5%':<20}{-sconto:>12.2f}")
-    print(f"{'Da pagare':<20}{da_pagare:>12.2f}")
-    print("-" * LARGHEZZA)
+        print(f"Sconto tessera: {sconto} euro")
+    print(f"Da pagare: {da_pagare} euro")
+    print("-" * 32)
